@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Fromagerie</title>
 <meta name="theme-color" content="#f6c431">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fromagerie">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M8 60 L80 22 L94 50 L94 86 L8 86Z%22 fill=%22%23f6c431%22 stroke=%22%232a1d0b%22 stroke-width=%226%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,6 +88,23 @@ td.cell.lo{font-size:12px}
 .arw{display:block;font-size:13px;color:var(--mute);font-weight:400;white-space:normal}
 .art td{white-space:normal}
 .pad button.sel{background:#2a1d0b;color:#ffd65a}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-weight:600}
+.toast button{background:var(--y);color:var(--yink);min-height:40px}
+.pill{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:21;background:var(--red);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.pill.wait{background:var(--ink);color:var(--bg)}
+.flash{animation:flash .9s ease 2}
+@keyframes flash{50%{transform:scale(1.03);box-shadow:0 0 0 6px var(--y)}}
+.names .sect{grid-column:1/-1;margin:10px 0 0;font-weight:700;font-size:14px;color:var(--mute)}
+.names button small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.names button.ask{border-color:var(--red);background:var(--soft)}
+#big{position:fixed;inset:0;z-index:30;background:var(--y);color:var(--yink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#big.on{display:flex}
+#big .qr{width:min(78vw,62vh)}#big .qr svg,#big .qr img{width:100%!important;height:auto}
+#big h2{margin:0;font-size:clamp(28px,6vw,56px)}#big p{margin:0;font-size:clamp(16px,3vw,24px);font-weight:600}
+#big .step{font:800 clamp(40px,10vw,96px)/1.05 Rubik}#big .sc{font:800 clamp(28px,6vw,56px) Rubik;color:var(--red)}
+#big .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:var(--yink);color:var(--y)}
+#big .hint{font-size:14px;opacity:.75;font-weight:500}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
 #sheet{position:fixed;inset:0;background:rgba(20,12,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
 #sheet>div{background:var(--y);color:var(--yink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -214,6 +236,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
           <h3 class="m0">Inviter les amis</h3>
           <p class="note m0">Ils scannent le QR code ou ouvrent le lien, sans compte.</p>
           <div id="qr" class="qr"></div>
+          <button id="bigqr" class="pri">Afficher le QR code en grand</button>
           <div class="row2"><input id="url" readonly aria-label="Lien du site"><button id="cpurl" class="ghost" style="flex:0 1 auto">Copier le lien</button></div>
         </div>
       </div>
@@ -232,7 +255,8 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
     <div class="row2" style="align-items:end;margin-top:20px">
       <select id="recsel" aria-label="Soirée"></select>
       <button class="pri" id="xls" style="flex:0 1 auto">Télécharger l'Excel</button>
-      <button class="ghost" id="copy" style="flex:0 1 auto">Copier</button>
+      <button class="ghost" id="copy" style="flex:0 1 auto">Partager</button>
+      <button class="ghost" id="show" style="flex:0 1 auto">Annoncer les résultats</button>
     </div>
     <div id="reccats"></div>
     <div id="recout"></div>
@@ -248,6 +272,9 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
 </main>
 <footer><button id="admtog">Connexion gérant</button></footer>
 
+<div id="big" role="dialog" aria-modal="true"><button class="x" id="bigx">Fermer</button><div id="bigin"></div></div>
+<div id="pill" class="pill" hidden></div>
+<div id="toast" class="toast" hidden role="status"><span id="toastt"></span><button id="toastu">Annuler</button></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shname">
   <div>
     <small id="shwho" style="font-weight:600"></small>
@@ -284,11 +311,11 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const fdate=d=>{if(!d)return'';const[y,m,j]=d.split('-');return j?`${j}/${m}/${y}`:d};
 
 let db=null,auth=null,admin=false,canWrite=true;
-const S={soirees:[],produits:[],notes:[],parts:[],pers:[],config:{},ready:0,all:[],byId:new Map()};
+const S={any:false,soirees:[],produits:[],notes:[],parts:[],pers:[],config:{},ready:0,all:[],byId:new Map()};
 const NSUB=6;
 let me=ls.get('fromagerie.me');
 let cat=ls.get('fromagerie.cat')||'fromage';
-let arcat='fromage',reccat=null,recSid=null,sheetCtx=null,half=false,focusPid=null,dl=null;
+let askMe=null,askT=0,lastCur,undoFn=null,toastT=0,pending=0,wake=null,arcat='fromage',reccat=null,recSid=null,sheetCtx=null,half=false,focusPid=null,dl=null;
 
 const curSid=()=>{const c=S.config.current;return c&&S.soirees.some(s=>s.id===c)?c:null};
 const skey=s=>s.date||('0000-00-'+String(s.seq||0).padStart(2,'0'));
@@ -317,7 +344,7 @@ const VIEWS=['noter','gerer','recap','archives'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='noter';if(!admin&&v==='gerer')v='noter';
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  render()}
+  keepAwake(v==='gerer');render()}
 addEventListener('hashchange',route);
 function setAdmin(v){admin=v;for(const a of document.querySelectorAll('[data-adm]'))a.hidden=!v;route()}
 
@@ -326,7 +353,7 @@ function render(){
   const sid=curSid(),s=soir(sid);
   $('#sub').textContent=s?`${s.name}${s.date?' · '+fdate(s.date):''}${s.closed?' · notes fermées':''}`:'Chacun note, de 0 à 10.';
   let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='gerer'&&!admin))v='noter';
-  if(!S.ready)return;
+  if(!S.any)return;
   if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='gerer')renderAdmin();else renderRate();
   if($('#sheet').classList.contains('on')&&sheetCtx)drawPad();
 }
@@ -338,7 +365,10 @@ const catLbl=p=>(p.cat==='charcuterie'?'Charcuterie':'Fromage')+(p.by?' · appor
 function renderRate(){
   const sid=curSid(),s=soir(sid);
   if(!me){$('#pick').hidden=false;$('#rate').hidden=true;
-    $('#names').innerHTML=allNames().map(n=>`<button data-me="${esc(n)}">${av(n,40)}<span>${esc(n)}</span></button>`).join('')||'<p class="note">Aucun nom encore : écris le tien ci-dessous.</p>';
+    const all=allNames(),inS=sid?partsOf(sid):[],cnt=n=>sid?notesOf(sid).filter(x=>slug(x.person)===slug(n)).length:0;
+    const btn=(n,sub)=>`<button data-me="${esc(n)}" class="${askMe===n?'ask':''}">${av(n,40)}<span>${esc(n)}${askMe===n?'<small>Touche encore pour reprendre</small>':sub?`<small>${sub}</small>`:''}</span></button>`;
+    const others=all.filter(n=>!inS.some(x=>slug(x)===slug(n)));
+    $('#names').innerHTML=(inS.length?`<p class="sect">Déjà dans la soirée : touche ton nom pour reprendre</p>${inS.map(n=>btn(n,`${cnt(n)} note${cnt(n)>1?'s':''}`)).join('')}${others.length?'<p class="sect">Les autres</p>':''}`:'')+others.map(n=>btn(n)).join('')||'<p class="note">Aucun nom encore : écris le tien ci-dessous.</p>';
     if(!allNames().length)$('#pick details').open=true;return}
   $('#pick').hidden=true;$('#rate').hidden=false;$('#mename').textContent=me;$('#meav').innerHTML=av(me,48);
   focusPid=null;
@@ -358,6 +388,9 @@ function renderRate(){
   else if(cur)h=`<div class="focus done"><small>C'est noté</small><h3>${esc(cur.name)} : ${fmt(myNote(sid,cur.id,me))}</h3><p>Le prochain produit apparaîtra ici tout seul.</p><button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
   else h=`<div class="focus done"><h3>Tout est noté</h3><p>Attends le prochain produit, ou touche une note ci-dessous pour la changer.</p></div>`;
   $('#focus').innerHTML=h;
+  const curId=s.closed?null:s.current||null;
+  if(lastCur!==undefined&&curId&&curId!==lastCur&&focusPid===curId){const f=$('#focus .focus');if(f)f.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}if(location.hash.slice(1)!=='gerer')scrollTo({top:0,behavior:'smooth'})}
+  lastCur=curId;
   const cats=CATS.filter(([k])=>shown.some(p=>p.cat===k));
   $('#mylist').innerHTML=shown.length?`<h3>Mes notes</h3>`+cats.map(([k,l])=>(cats.length>1?`<p class="note" style="margin:14px 0 6px;font-weight:600">${l}</p>`:'')+`<div class="list">${shown.filter(p=>p.cat===k).map(p=>{const n=myNote(sid,p.id,me),m=miss.some(x=>x.id===p.id);return `<button class="item" data-p="${esc(p.id)}" ${s.closed?'disabled':''}><span class="nm">${esc(p.name)}${p.by?`<span class="by">apporté par ${esc(p.by)}</span>`:''}</span><span class="chip ${n!=null?'set':m?'miss':''}">${n!=null?fmt(n):m?'!':'–'}</span></button>`}).join('')}</div>`).join('')+(vus.length&&list.length>shown.length&&!s.closed?`<p class="note">Encore ${list.length-shown.length} produit${list.length-shown.length>1?'s':''} à venir.</p>`:''):'';
 }
@@ -450,7 +483,7 @@ function renderAdmin(){
   if(s)for(const[k,l]of CATS){const list=prods(sid,k);if(!list.length)continue;
     h+=`<h3>${l}</h3><div class="scroll"><table class="grid"><thead><tr><th>Produit</th>${ppl.map(p=>`<th class="n">${esc(p)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>`+
     list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);return `<td class="n cell${n==null&&pas.has(p.id)?' lo':''}" data-cell="${esc(p.id)}" data-who="${esc(pp)}">${n!=null?fmt(n):pas.has(p.id)?'manque':'·'}</td>`}).join('');
-      return `<tr><td><div class="livename"><b>${esc(p.name)}</b><span class="adm">${s.current===p.id?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
+      return `<tr><td><div class="livename"><b>${esc(p.name)}</b><span class="adm">${s.current===p.id?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
   $('#liveout').innerHTML=s?(h?(ppl.length?'':'<p class="note">Personne n’a encore choisi son nom.</p>')+h+'<p class="note">Touche une case pour noter à la place de quelqu’un.</p>':'<p class="note">Les produits ajoutés apparaîtront ici.</p>'):'';
   const mm=s?ppl.map(pp=>[pp,missing(sid,pp)]).filter(x=>x[1].length):[];
   $('#missout').innerHTML=mm.length?`<div class="msg err"><b>Notes manquantes</b>${mm.map(([pp,l])=>`<div style="font-size:14px"><b>${esc(pp)}</b> : ${l.map(x=>esc(x.name)).join(', ')}</div>`).join('')}</div>`:'';
@@ -516,10 +549,16 @@ function recapBook(sid){
 /* ---------- writes ---------- */
 async function joinSoiree(name){const sid=curSid();if(!db||!sid||!name)return;const id=`${sid}__${slug(name)}`;if(S.parts.some(p=>p.id===id))return;
   try{await db.doc('participants/'+id).set({sid,name,at:new Date().toISOString()})}catch(e){werr(e)}}
-async function saveNote(pid,person,val){const sid=curSid();if(!db||!sid)return;const id=nid(sid,pid,person);
-  try{if(val==null)await db.doc('notes/'+id).delete();else await db.doc('notes/'+id).set({sid,pid,person,note:val,at:new Date().toISOString()});
-    if(!S.parts.some(p=>p.id===`${sid}__${slug(person)}`))await joinSoiree(person);
-    if(canWrite)status(null)}catch(e){werr(e)}}
+function toast(t,undo){$('#toastt').textContent=t;$('#toastu').hidden=!undo;undoFn=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:3500)}
+function netPill(){const p=$('#pill');if(!navigator.onLine){p.className='pill';p.textContent=pending?`Hors ligne · ${pending} note${pending>1?'s':''} en attente`:'Hors ligne';p.hidden=false}else if(pending>0&&slowNet){p.className='pill wait';p.textContent='Envoi en cours…';p.hidden=false}else p.hidden=true}
+let slowNet=false;addEventListener('online',netPill);addEventListener('offline',netPill);
+async function saveNote(pid,person,val,quiet){const sid=curSid();if(!db||!sid)return;const id=nid(sid,pid,person),prev=myNote(sid,pid,person),p=S.produits.find(x=>x.id===pid);
+  const w=val==null?db.doc('notes/'+id).delete():db.doc('notes/'+id).set({sid,pid,person,note:val,at:new Date().toISOString()});
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  if(!quiet)toast(val==null?'Note effacée':`${p?p.name:'Produit'} : ${fmt(val)}${person!==me?' pour '+person:''}`,()=>saveNote(pid,person,prev,true));
+  pending++;const t=setTimeout(()=>{slowNet=true;netPill()},2500);netPill();
+  try{await w;if(!S.parts.some(x=>x.id===`${sid}__${slug(person)}`))await joinSoiree(person);if(canWrite)status(null)}catch(e){werr(e)}
+  finally{pending--;clearTimeout(t);if(!pending)slowNet=false;netPill()}}
 async function adminSet(path,data,merge){try{merge?await db.doc(path).update(data):await db.doc(path).set(data)}catch(e){status(e&&(e.code==='permission-denied'||e.code==='invalid_argument')?"Seul le gérant peut faire ça : connecte-toi avec « Connexion gérant » en bas de la page.":"L'enregistrement a échoué. Réessaie.",true)}}
 
 /* ---------- sheet ---------- */
@@ -531,11 +570,14 @@ function closeSheet(){$('#sheet').classList.remove('on');sheetCtx=null;half=fals
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,td.cell');if(!t)return;const d=t.dataset;
-  if(d.me!==undefined){me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);render();return}
+  if(d.me!==undefined){const sid=curSid(),has=sid&&notesOf(sid).some(x=>slug(x.person)===slug(d.me));
+    if(has&&askMe!==d.me){askMe=d.me;render();clearTimeout(askT);askT=setTimeout(()=>{askMe=null;render()},4000);return}
+    askMe=null;me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);scrollTo(0,0);render();if(has)toast(`Content de te revoir, ${me} ! Tes notes sont là.`);return}
   if(d.rc){reccat=d.rc;render();return}
   if(d.ac){arcat=d.ac;render();return}
   if(d.p){openSheet(d.p,me);return}
   if(d.cell){openSheet(d.cell,d.who);return}
+  if(d.ren){const p=S.produits.find(x=>x.id===d.ren);if(!p)return;const n=prompt('Nouveau nom du produit',p.name);if(n&&n.trim()&&n.trim()!==p.name)await adminSet('produits/'+p.id,{name:n.trim().slice(0,80)},true);return}
   if(d.half){half=!half;if(sheetCtx)drawPad();else render();return}
   if(d.v!==undefined){const v=+d.v;if(sheetCtx){const c=sheetCtx;closeSheet();await saveNote(c.pid,c.person,v)}else if(focusPid){const pid=focusPid;half=false;await saveNote(pid,me,v)}return}
   if(d.cur!==undefined){const s=soir(curSid());if(!s)return;const vus=Array.isArray(s.vus)?[...s.vus]:[];if(d.cur&&!vus.includes(d.cur))vus.push(d.cur);await adminSet('soirees/'+s.id,{current:d.cur||null,vus},true);return}
@@ -547,9 +589,10 @@ document.addEventListener('click',async e=>{
 });
 $('#shclr').onclick=async()=>{const c=sheetCtx;closeSheet();if(c)await saveNote(c.pid,c.person,null)};
 $('#shx').onclick=closeSheet;
+$('#toastu').onclick=()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f)f()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-$('#chg').onclick=()=>{me=null;ls.set('fromagerie.me',null);render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeBig()}});
+$('#chg').onclick=()=>{me=null;ls.set('fromagerie.me',null);$('#toast').hidden=true;render()};
 $('#newname').onsubmit=e=>{e.preventDefault();const v=$('#nn').value.trim().replace(/\s+/g,' ');if(!v)return;me=v;ls.set('fromagerie.me',me);$('#nn').value='';joinSoiree(me);render()};
 $('#xls').onclick=async()=>{if(!recSid||!soir(recSid))return;const b=$('#xls');const so=soir(recSid);
   try{const blob=recapBook(recSid),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Fromagerie ${so.date?fdate(so.date).replace(/\//g,'-'):so.name}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);b.textContent='Excel téléchargé'}
@@ -562,7 +605,7 @@ async function toPhoto(file){const url=URL.createObjectURL(file);try{const img=a
 document.addEventListener('change',async e=>{const n=e.target.dataset&&e.target.dataset.photo;if(n==null||!e.target.files[0])return;
   try{const ph=await toPhoto(e.target.files[0]);const p=pers(n);await adminSet('personnes/'+slug(n),{name:p?p.name:n,photo:ph})}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value=''});
 $('#recsel').onchange=e=>{recSid=e.target.value;render()};
-$('#copy').onclick=async()=>{if(!recSid)return;try{await navigator.clipboard.writeText(recapText(recSid));$('#copy').textContent='Copié !'}catch(e){$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Copier',2000)};
+$('#copy').onclick=async()=>{if(!recSid)return;const t=recapText(recSid);try{if(navigator.share){await navigator.share({title:'La Fromagerie',text:t});return}await navigator.clipboard.writeText(t);$('#copy').textContent='Copié !'}catch(e){if(e&&e.name==='AbortError')return;$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Partager',2000)};
 $('#fprod').onsubmit=async e=>{e.preventDefault();const sid=curSid();const name=$('#pname').value.trim();if(!sid||!name)return;
   const c=document.querySelector('input[name=pcat]:checked').value;const id=sid+'__'+Date.now().toString(36);
   await adminSet('produits/'+id,{sid,name,cat:c,by:$('#pby').value.trim()||null,order:Date.now()});$('#pname').value='';$('#pby').value='';$('#pname').focus()};
@@ -585,6 +628,23 @@ $('#admtog').onclick=async()=>{if(!auth){status("Firebase n'est pas encore charg
   catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/cancelled-popup-request')){try{await auth.signInWithRedirect(prov)}catch(e2){status(authMsg(e2),true)}return}
     if(e&&e.code==='auth/popup-closed-by-user')return;status(authMsg(e),true)}};
 const siteUrl=()=>location.href.split('#')[0];
+function openBig(h){$('#bigin').innerHTML=h;$('#big').classList.add('on');keepAwake(true)}
+function closeBig(){$('#big').classList.remove('on');showSt=null;keepAwake(location.hash.slice(1)==='gerer')}
+async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake(location.hash.slice(1)==='gerer'||$('#big').classList.contains('on'))});
+$('#bigx').onclick=closeBig;
+$('#bigqr').onclick=()=>{drawQR();openBig(`<h2>Scanne pour noter</h2><div class="qr">${$('#qr').innerHTML}</div><p>${esc(siteUrl().replace(/^https?:\/\//,''))}</p>`)};
+let showSt=null;
+function showSteps(sid){const steps=[];for(const[k,l]of CATS){const st=stats(sid,k);if(!st.rank.length)continue;const r=st.rank,pp=st.ppl;
+    steps.push({h:l,t:'Place aux résultats',b:''});
+    if(r.length>3)steps.push({h:l+' · le moins bon',t:r.at(-1).name,b:fmt(r.at(-1).avg)+' / 10'});
+    if(pp.length>1)steps.push({h:'Le plus exigeant',t:pp[0].name,b:'moyenne '+fmt(pp[0].avg),a:pp[0].name},{h:'Le plus généreux',t:pp.at(-1).name,b:'moyenne '+fmt(pp.at(-1).avg),a:pp.at(-1).name});
+    [[2,'3e place'],[1,'2e place'],[0,'Le grand gagnant']].forEach(([i,lab])=>{if(r[i])steps.push({h:l+' · '+lab,t:r[i].name,b:fmt(r[i].avg)+' / 10'+(r[i].by?' · apporté par '+r[i].by:'')})})}
+  return steps}
+function drawShow(){const st=showSt;if(!st)return;const x=st.steps[st.i];
+  $('#bigin').innerHTML=`<p>${esc(x.h)}</p>${x.a?av(x.a,120):''}<div class="step">${esc(x.t)}</div>${x.b?`<div class="sc">${esc(x.b)}</div>`:''}<p class="hint">${st.i<st.steps.length-1?'Touche l’écran pour la suite':'Fin, bravo à tous !'}</p>`}
+$('#show').onclick=()=>{if(!recSid)return;const steps=showSteps(recSid);if(!steps.length)return;showSt={steps,i:0};openBig('');drawShow()};
+$('#big').addEventListener('click',e=>{if(!showSt||e.target.id==='bigx')return;if(showSt.i<showSt.steps.length-1){showSt.i++;drawShow()}else closeBig()});
 $('#cpurl').onclick=async()=>{try{await navigator.clipboard.writeText(siteUrl());$('#cpurl').textContent='Copié !'}catch(e){$('#url').select()}setTimeout(()=>$('#cpurl').textContent='Copier le lien',2000)};
 let qrDone=false;function drawQR(){if(qrDone)return;$('#url').value=siteUrl();if(!window.qrcode){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=drawQR;sc.onerror=()=>{$('#qr').innerHTML='<img src="qr.png" alt="QR code du site" style="width:min(240px,70vw)">';qrDone=true};if(!document.querySelector('script[data-qr]')){sc.dataset.qr='1';document.head.appendChild(sc)}return}
   const q=qrcode(0,'M');q.addData(siteUrl());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});qrDone=true}
@@ -599,14 +659,15 @@ route();
   const timer=setTimeout(()=>{if(S.ready<NSUB)status("La base de données ne répond pas encore. Vérifie ta connexion, la page se mettra à jour toute seule.",true)},10000);
   if(!window.firebase||!FIREBASE_CONFIG){clearTimeout(timer);status(FIREBASE_CONFIG?"Impossible de charger Firebase. Vérifie ta connexion puis recharge la page.":"Le site n'est pas encore relié à sa base de données.",true);return}
   firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();
+  try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
   auth.getRedirectResult().catch(e=>status(authMsg(e),true));
   auth.onAuthStateChanged(u=>{
-    if(!u){auth.signInAnonymously().catch(()=>status("Connexion impossible. Recharge la page.",true));return}
-    const g=!u.isAnonymous;$('#admtog').textContent=g?`Déconnexion gérant (${u.email||'Google'})`:'Connexion gérant';setAdmin(g)});
+    const g=!!u&&!u.isAnonymous;$('#admtog').textContent=g?`Déconnexion gérant (${u.email||'Google'})`:'Connexion gérant';setAdmin(g)});
   const seen=new Set();
   const sub=(path,key,isDoc)=>{const ok=snap=>{if(!snap.metadata.fromCache&&!seen.has(key)){seen.add(key);S.ready=seen.size;if(S.ready>=NSUB){clearTimeout(timer);status(null)}}
-      if(isDoc)S[key]=snap.exists?{...snap.data()}:{};else S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));rebuild();render()};
-    const ref=isDoc?db.doc(path):db.collection(path);ref.onSnapshot(ok,er=>{clearTimeout(timer);status('Connexion à la base perdue. Recharge la page.',true)})};
+      S.any=true;if(isDoc)S[key]=snap.exists?{...snap.data()}:{};else S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));rebuild();render()};
+    const ref=isDoc?db.doc(path):db.collection(path);ref.onSnapshot({includeMetadataChanges:true},ok,er=>{clearTimeout(timer);status(er&&er.code==='permission-denied'?"La base refuse la lecture : vérifie les règles Firestore.":'Connexion à la base perdue. Recharge la page.',true)})};
+  netPill();
   sub('soirees','soirees');sub('produits','produits');sub('notes','notes');sub('participants','parts');sub('config/app','config',true);sub('personnes','pers');
 })();
 }

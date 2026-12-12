@@ -3,23 +3,26 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function estGerant() {
       return request.auth != null
-        && request.auth.token.email == 'EMAIL_DU_GERANT'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_DU_GERANT_1', 'EMAIL_DU_GERANT_2'];
     }
     // Tout le monde peut lire ; seul le gérant modifie soirées, produits, photos et réglages.
     match /{collection}/{id} {
       allow read: if true;
       allow write: if estGerant();
     }
-    // Chaque participant (connexion anonyme automatique) peut noter et s'inscrire.
+    // Les amis notent sans compte : on vérifie seulement que la note est valable.
     match /notes/{id} {
-      allow create, update: if request.auth != null
-        && request.resource.data.note is number
-        && request.resource.data.note >= 0 && request.resource.data.note <= 10;
-      allow delete: if request.auth != null;
+      allow create, update: if request.resource.data.note is number
+        && request.resource.data.note >= 0 && request.resource.data.note <= 10
+        && request.resource.data.person is string
+        && request.resource.data.person.size() > 0 && request.resource.data.person.size() <= 40;
+      allow delete: if true;
     }
     match /participants/{id} {
-      allow write: if request.auth != null;
+      allow create, update: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40;
+      allow delete: if true;
     }
   }
 }
