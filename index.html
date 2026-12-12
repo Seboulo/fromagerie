@@ -141,6 +141,22 @@ form.card,.card{background:var(--card);border:2px solid var(--line);border-radiu
 label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .seg{display:flex;gap:6px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);border-radius:12px;min-height:44px;font-size:16px}
 .seg input{width:auto;min-height:0}
+.pth{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid var(--line);background:var(--soft)}
+.focus .ttl{display:flex;gap:12px;align-items:center}.focus .ttl .pth{width:76px;height:76px;border-radius:14px;border-color:rgba(255,255,255,.5);cursor:zoom-in}
+.bar .pth{width:24px;height:24px;border-radius:6px;border-width:1px;margin-right:6px;vertical-align:middle}
+.livename .pth{width:56px;height:56px}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:2px dashed var(--line);font-size:15px;font-weight:600;cursor:pointer}
+.filebtn input,.livename input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.prow{display:flex;gap:10px;align-items:center}.prow img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.livename .adm label{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:12px;border:2px solid var(--line);font-size:13px;font-weight:600;cursor:pointer}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.verdict div{background:var(--card);border-radius:14px;padding:10px 12px;border:2px solid var(--line)}.verdict span{display:block;font-size:13px;color:var(--mute)}.verdict b{font:800 30px Rubik}
+.vline{font-size:14px;margin:0 0 12px}
+.late{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.late button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;font-size:14px;border:2px solid var(--line);background:var(--card)}
+.late button .av{--s:30px;border-width:1px}.late button.done{opacity:.55}
+.toast.ping{background:var(--red);color:#fff;font-size:17px}
+#big .pbig{width:min(70vw,46vh);aspect-ratio:1;object-fit:cover;border-radius:24px;border:4px solid var(--yink)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--red)}
 .tws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0}
@@ -219,6 +235,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
             <label><input type="radio" name="pcat" value="charcuterie"> Charcuterie</label>
           </div>
           <input id="pby" list="dlnames" maxlength="30" autocomplete="off" placeholder="Apporté par (facultatif)" aria-label="Apporté par">
+          <div class="prow"><label class="filebtn">📷 Photo (facultatif)<input type="file" accept="image/*" id="pphoto"></label><img id="pprev" alt="" hidden><button type="button" class="ghost" id="pnoph" hidden>Retirer</button></div>
           <datalist id="dlnames"></datalist>
           <button class="pri">Ajouter</button>
         </form>
@@ -338,6 +355,20 @@ function twinsBlock(pairs,title){if(!pairs.length)return'';const b=pairs[0],w=pa
   const names=[...new Set(pairs.flatMap(p=>[p.a,p.b]))].sort((x,y)=>x.localeCompare(y,'fr'));
   return `<h3>${title}</h3><div class="figs"><div class="fig acc"><span>Les plus proches</span><b>${esc(b.a)} et ${esc(b.b)}</b><span>${pts(b.d)} d’écart en moyenne</span></div>${pairs.length>1?`<div class="fig"><span>Les plus opposés</span><b>${esc(w.a)} et ${esc(w.b)}</b><span>${pts(w.d)} d’écart en moyenne</span></div>`:''}</div>`+
     `<div class="tws">${names.map(n=>{const t=twinOf(pairs,n);return t?`<div class="tw">${av(n)}<span><b>${esc(n)}</b> a pour jumeau <b>${esc(t.twin.who)}</b> <small>(${pts(t.twin.d)})</small></span></div>`:''}).join('')}</div><p class="note">Écart moyen entre leurs notes sur les produits goûtés tous les deux.</p>`}
+/* photo de produit (petite image carrée en base64) */
+const okPh=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x);
+const pth=(p,zoom)=>p&&okPh(p.photo)?`<img class="pth" src="${p.photo}" alt=""${zoom?` data-zoom="${esc(p.id)}"`:''}>`:'';
+/* verdict : moyenne de la tablée, visible quand tout le monde a noté (et que soi-même on a noté) */
+const everyoneRated=(sid,p)=>{const ppl=partsOf(sid);return ppl.length>0&&ppl.every(pp=>myNote(sid,p.id,pp)!=null)};
+const verdictOK=(sid,s,p)=>!hidden(sid)&&myNote(sid,p.id,me)!=null&&(s.closed||everyoneRated(sid,p)||(p.id!==s.current&&Array.isArray(s.vus)&&s.vus.includes(p.id)));
+function verdict(sid,p){const ns=notesOf(sid).filter(n=>n.pid===p.id);if(!ns.length)return null;const a=avg(ns.map(n=>n.note));
+  const close=[...ns].sort((x,y)=>Math.abs(x.note-a)-Math.abs(y.note-a))[0],hi=ns.reduce((m,n)=>n.note>m.note?n:m),lo=ns.reduce((m,n)=>n.note<m.note?n:m);return{avg:a,n:ns.length,close,hi,lo}}
+const verdictHTML=(v,mine)=>`<div class="verdict"><div><span>La tablée (${v.n})</span><b>${fmt(v.avg)}</b></div><div><span>Toi</span><b>${fmt(mine)}</b></div></div>`+
+  (v.n>1?`<p class="vline">Le plus proche de la tablée : <b>${esc(v.close.person)}</b>${v.hi.note!==v.lo.note?`. Plus haut : ${esc(v.hi.person)} (${fmt(v.hi.note)}), plus bas : ${esc(v.lo.person)} (${fmt(v.lo.note)})`:''}.</p>`:'');
+/* sons et vibrations (le son ne marche qu'après un premier toucher sur la page) */
+let actx=null;document.addEventListener('pointerdown',()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
+function beep(n){if(!actx)return;try{const t0=actx.currentTime;for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.17;o.frequency.value=[784,988,1175][i%3];o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.start(t);o.stop(t+.16)}}catch(e){}}
+const buzz=pat=>{try{navigator.vibrate&&navigator.vibrate(pat)}catch(e){}};
 const medal=rk=>['🥇','🥈','🥉'][rk-1]||'';
 const sd=a=>{const m=avg(a);return a.length>1?Math.sqrt(avg(a.map(x=>(x-m)**2))):0};
 const CATS=[['fromage','Fromages'],['charcuterie','Charcuteries']];
@@ -349,7 +380,7 @@ const S={any:false,soirees:[],produits:[],notes:[],parts:[],pers:[],config:{},re
 const NSUB=6;
 let me=ls.get('fromagerie.me');
 let cat=ls.get('fromagerie.cat')||'fromage';
-let askMe=null,askT=0,lastCur,undoFn=null,toastT=0,pending=0,wake=null,arcat='fromage',reccat=null,recSid=null,sheetCtx=null,half=false,focusPid=null,dl=null;
+let lastVerdict,pingSeen=+(ls.get('fromagerie.ping')||0),allKey=null,allState=null,askMe=null,askT=0,lastCur,undoFn=null,toastT=0,pending=0,wake=null,arcat='fromage',reccat=null,recSid=null,sheetCtx=null,half=false,focusPid=null,dl=null;
 
 const curSid=()=>{const c=S.config.current;return c&&S.soirees.some(s=>s.id===c)?c:null};
 const skey=s=>s.date||('0000-00-'+String(s.seq||0).padStart(2,'0'));
@@ -392,6 +423,7 @@ function render(){
   logoCount(sid,s);
   if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='gerer')renderAdmin();else renderRate();
   if($('#sheet').classList.contains('on')&&sheetCtx)drawPad();
+  checkAll(sid,s);checkPing(sid,s);
 }
 function catTabs(cur,attr,sid){return `<div class="cats">${CATS.map(([k,l])=>{const n=sid?prods(sid,k).length:1;return n?`<button ${attr}="${k}" aria-pressed="${k===cur}">${l}</button>`:''}).join('')}</div>`}
 /* clavier de note : 0 à 10, et ½ pour les demi-points */
@@ -420,17 +452,21 @@ function renderRate(){
   if(s.closed)h=`<div class="focus done"><h3>Les notes sont fermées</h3><p>Merci ! Le récapitulatif est prêt.</p><a class="btn" href="#recap">Voir le récap</a></div>`;
   else if(!list.length)h=`<div class="focus done"><h3>Ça va commencer</h3><p>Le premier produit apparaîtra ici dès que le gérant le lance.</p></div>`;
   else if(miss.length){const p=miss[0];focusPid=p.id;
-    h=`<div class="focus catch"><small>À rattraper · encore ${miss.length}</small><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p>${pad(null)}<p class="tip">Tu es arrivé après ce produit : note-le pour passer au suivant.</p></div>`}
-  else if(cur&&!rated(cur)){focusPid=cur.id;h=`<div class="focus now"><small>On goûte maintenant</small><h3>${esc(cur.name)}</h3><p>${catLbl(cur)}</p>${pad(null)}</div>`}
-  else if(!cur&&!vus.length&&list.some(p=>!rated(p))){const p=list.find(p=>!rated(p));focusPid=p.id;h=`<div class="focus now"><small>À noter</small><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p>${pad(null)}</div>`}
-  else if(cur)h=`<div class="focus done"><small>C'est noté</small><h3>${esc(cur.name)} : ${fmt(myNote(sid,cur.id,me))}</h3><p>Le prochain produit apparaîtra ici tout seul.</p><button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
+    h=`<div class="focus catch"><small>À rattraper · encore ${miss.length}</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}<p class="tip">Tu es arrivé après ce produit : note-le pour passer au suivant.</p></div>`}
+  else if(cur&&!rated(cur)){focusPid=cur.id;h=`<div class="focus now"><small>On goûte maintenant</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3><p>${catLbl(cur)}</p></div></div>${pad(null)}</div>`}
+  else if(!cur&&!vus.length&&list.some(p=>!rated(p))){const p=list.find(p=>!rated(p));focusPid=p.id;h=`<div class="focus now"><small>À noter</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}</div>`}
+  else if(cur){const mine=myNote(sid,cur.id,me),ok=verdictOK(sid,s,cur),v=ok?verdict(sid,cur):null,wait=partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null);
+    h=`<div class="focus done"><small>${v?'Le verdict':'C\'est noté'}</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}${v?'':' : '+fmt(mine)}</h3></div></div>`+
+      (v?verdictHTML(v,mine):hidden(sid)?`<p>Mode suspense : les moyennes seront dévoilées à la fin.</p>`:`<p>Le verdict tombe quand tout le monde aura noté${wait.length?` (on attend ${wait.length>3?wait.length+' personnes':wait.map(esc).join(', ')})`:''}.</p>`)+
+      `<button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
+    const vk=sid+cur.id;if(v&&lastVerdict!==undefined&&lastVerdict!==vk)buzz(40);if(v)lastVerdict=vk}
   else h=`<div class="focus done"><h3>Tout est noté</h3><p>Attends le prochain produit, ou touche une note ci-dessous pour la changer.</p></div>`;
-  $('#focus').innerHTML=h;
+  $('#focus').innerHTML=h;if(lastVerdict===undefined)lastVerdict=null;
   const curId=s.closed?null:s.current||null;
   if(lastCur!==undefined&&curId&&curId!==lastCur&&focusPid===curId){const f=$('#focus .focus');if(f)f.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}if(location.hash.slice(1)!=='gerer')scrollTo({top:0,behavior:'smooth'})}
   lastCur=curId;
   const cats=CATS.filter(([k])=>shown.some(p=>p.cat===k));
-  $('#mylist').innerHTML=shown.length?`<h3>Mes notes</h3>`+cats.map(([k,l])=>(cats.length>1?`<p class="note" style="margin:14px 0 6px;font-weight:600">${l}</p>`:'')+`<div class="list">${shown.filter(p=>p.cat===k).map(p=>{const n=myNote(sid,p.id,me),m=miss.some(x=>x.id===p.id);return `<button class="item" data-p="${esc(p.id)}" ${s.closed?'disabled':''}><span class="nm">${esc(p.name)}${p.by?`<span class="by">apporté par ${esc(p.by)}</span>`:''}</span><span class="chip ${n!=null?'set':m?'miss':''}">${n!=null?fmt(n):m?'!':'–'}</span></button>`}).join('')}</div>`).join('')+(vus.length&&list.length>shown.length&&!s.closed?`<p class="note">Encore ${list.length-shown.length} produit${list.length-shown.length>1?'s':''} à venir.</p>`:''):'';
+  $('#mylist').innerHTML=shown.length?`<h3>Mes notes</h3>`+cats.map(([k,l])=>(cats.length>1?`<p class="note" style="margin:14px 0 6px;font-weight:600">${l}</p>`:'')+`<div class="list">${shown.filter(p=>p.cat===k).map(p=>{const n=myNote(sid,p.id,me),m=miss.some(x=>x.id===p.id);const vd=n!=null&&verdictOK(sid,s,p)?verdict(sid,p):null;return `<button class="item" data-p="${esc(p.id)}" ${s.closed?'disabled':''}>${pth(p)}<span class="nm">${esc(p.name)}${p.by?`<span class="by">apporté par ${esc(p.by)}</span>`:''}${vd?`<span class="by">La tablée : <b>${fmt(vd.avg)}</b></span>`:''}</span><span class="chip ${n!=null?'set':m?'miss':''}">${n!=null?fmt(n):m?'!':'–'}</span></button>`}).join('')}</div>`).join('')+(vus.length&&list.length>shown.length&&!s.closed?`<p class="note">Encore ${list.length-shown.length} produit${list.length-shown.length>1?'s':''} à venir.</p>`:''):'';
 }
 
 function stats(sid,k){
@@ -466,7 +502,7 @@ function renderRecap(){
       (jg.length>1?`<div class="fig">${av(jg[0].name)}<span>Le plus exigeant</span><b>${esc(jg[0].name)}</b><span>moyenne ${fmt(jg[0].avg)}</span></div><div class="fig">${av(jg.at(-1).name)}<span>Le plus généreux</span><b>${esc(jg.at(-1).name)}</b><span>moyenne ${fmt(jg.at(-1).avg)}</span></div>`:'')+
       (cliv&&cliv.n>1&&r.length>2?`<div class="fig"><span>Le plus clivant</span><b>${esc(cliv.name)}</b><span>de ${fmt(Math.min(...cliv.vals))} à ${fmt(Math.max(...cliv.vals))}</span></div>`:'')+
       `<div class="fig"><span>Moyenne générale</span><b>${fmt(avg(st.items.flatMap(p=>p.vals)))}</b><span>${st.items.length} produits</span></div></div>`;
-    h+=`<h3>Classement</h3><div class="bars">${r.map((p,i)=>`<div class="bar${i>=r.length-Math.min(3,Math.floor(r.length/3))&&r.length>3?' bad':''}"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${p.rk}. ${esc(p.name)}${p.tie?' (ex æquo)':''}${p.by?' · '+esc(p.by):''}</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
+    h+=`<h3>Classement</h3><div class="bars">${r.map((p,i)=>`<div class="bar${i>=r.length-Math.min(3,Math.floor(r.length/3))&&r.length>3?' bad':''}"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${pth(p)}${p.rk}. ${esc(p.name)}${p.tie?' (ex æquo)':''}${p.by?' · '+esc(p.by):''}</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
     h+=`<h3>Moyenne de chaque dégustateur</h3><div class="bars">${[...ppl].reverse().map(p=>`<div class="bar"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${av(p.name)}${esc(p.name)} · ${p.vals.length} notes</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
     const names=[...ppl].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
     h+=`<details class="more"><summary>Voir toutes les notes</summary><div class="scroll"><table><thead><tr><th>Produit</th>${names.map(p=>`<th class="n">${esc(p.name)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>${r.map(p=>{const mx=Math.max(...p.vals),mn=Math.min(...p.vals);return `<tr><td>${esc(p.name)}</td>${names.map(pp=>{const n=myNote(sid,p.id,pp.name);return `<td class="n ${n!=null&&p.n>2&&n===mx&&mx!==mn?'hi':''}${n!=null&&p.n>2&&n===mn&&mx!==mn?'lo':''}">${n!=null?fmt(n):''}</td>`}).join('')}<td class="n"><b>${fmt(p.avg)}</b></td></tr>`}).join('')}</tbody></table></div><p class="note">En vert la note la plus haute, en rouge la plus basse de chaque produit.</p></details>`;
@@ -513,6 +549,18 @@ function logoCount(sid,s){const vus=s&&Array.isArray(s.vus)?s.vus:[],ns=sid?note
   const t=s?`${n} produit${n>1?'s':''} goûté${n>1?'s':''} ce soir`:'Aucune soirée en cours';if($('#logot').textContent!==t)$('#logot').textContent=t;
   if(n===logoN)return;const up=logoN!==null&&n>logoN;logoN=n;$('#logon').textContent=n>99?'99+':n;
   if(up){const g=$('#logotag');g.classList.remove('bump');void g.getBBox();g.classList.add('bump')}}
+function lateHTML(sid,cur,ppl){const late=ppl.filter(pp=>myNote(sid,cur.id,pp)==null);if(!late.length)return'';
+  const rec=pp=>{const d=S.parts.find(x=>x.id===`${sid}__${slug(pp)}`);return d&&d.ping&&d.pingPid===cur.id&&Date.now()-d.ping<30000};
+  return `<p class="note m0">Pas encore noté (touche pour relancer)</p><div class="late">${late.map(pp=>`<button class="${rec(pp)?'done':''}" data-ping="${esc(pp)}" ${rec(pp)?'disabled':''}>${av(pp)}${esc(pp)} ${rec(pp)?'✓':'🔔'}</button>`).join('')}${late.length>1?`<button data-pingall="1">🔔 Tout le monde</button>`:''}</div>`}
+function checkAll(sid,s){if(!admin||!s||s.closed){allKey=null;return}const cur=prods(sid).find(p=>p.id===s.current);if(!cur){allKey=null;return}
+  const done=everyoneRated(sid,cur),k=sid+cur.id;if(allKey!==k){allKey=k;allState=done;return}
+  if(done&&!allState){allState=true;buzz([120,80,120,80,260]);beep(3);if(undoFn&&!$('#toast').hidden)$('#toastt').textContent+=' · Tout le monde a noté !';else toast(`Tout le monde a noté ${cur.name} ! Tu peux lancer le suivant.`);const b=$('#cnow .pri');if(b)b.classList.add('flash')}else if(!done)allState=false}
+function checkPing(sid,s){if(!me||!sid||!s||s.closed)return;const d=S.parts.find(x=>x.id===`${sid}__${slug(me)}`);if(!d||!d.ping||d.ping<=pingSeen)return;
+  pingSeen=d.ping;ls.set('fromagerie.ping',String(d.ping));if(Math.abs(Date.now()-d.ping)>5*60e3)return;
+  const pr=S.produits.find(x=>x.id===d.pingPid);if(pr&&myNote(sid,pr.id,me)!=null)return;
+  buzz([200,100,200,100,200]);beep(2);toast(`On t’attend pour ${pr?pr.name:'le produit en cours'} !`,null,'ping');
+  if(location.hash.slice(1)!=='noter'&&!admin)location.hash='noter';const f=$('#focus .focus');if(f){f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}scrollTo({top:0,behavior:'smooth'})}
+async function ping(sid,cur,names){const now=Date.now();try{const b=db.batch();for(const n of names)b.set(db.doc('participants/'+sid+'__'+slug(n)),{sid,name:n,ping:now,pingPid:cur.id},{merge:true});await b.commit();setTimeout(render,30500)}catch(e){status("La relance n'a pas pu partir. Réessaie.",true)}}
 function renderAdmin(){
   const sid=curSid(),s=soir(sid);drawQR();$('#cimp').hidden=S.ready<NSUB||S.soirees.some(x=>x.importe);
   const sorted=bydate();
@@ -530,14 +578,14 @@ function renderAdmin(){
   else if(s.closed)$('#cnow').innerHTML=`<h3 class="m0">Notes fermées</h3><p class="note m0">${notesOf(sid).length} notes au total. Le récap est prêt.</p><a class="btn" href="#recap">Voir le récap</a>`;
   else{const list=prods(sid),vus=Array.isArray(s.vus)?s.vus:[],cur=list.find(p=>p.id===s.current),next=list.find(p=>p.id!==s.current&&!vus.includes(p.id));
     const got=cur?notesOf(sid).filter(n=>n.pid===cur.id).length:0;
-    $('#cnow').innerHTML=`<h3 class="m0">Produit en cours</h3>`+(cur?`<p class="big">${esc(cur.name)}</p><p class="note m0">${got} sur ${ppl.length} ont noté</p>`:'<p class="note m0">Aucun produit lancé.</p>')+
+    $('#cnow').innerHTML=`<h3 class="m0">Produit en cours</h3>`+(cur?`<div class="prow">${pth(cur)}<p class="big">${esc(cur.name)}</p></div><p class="note m0">${got} sur ${ppl.length} ont noté${got&&got>=ppl.length?' : tout le monde a noté !':''}</p>${lateHTML(sid,cur,ppl)}`:'<p class="note m0">Aucun produit lancé.</p>')+
       (s.closed?'':next?`<button class="pri" data-cur="${esc(next.id)}">${cur?'Produit suivant':'Lancer'} : ${esc(next.name)}</button>`:list.length?'<p class="note">Tous les produits ont été lancés. Ajoute-en un ou ferme les notes.</p>':'<p class="note">Ajoute un produit pour commencer.</p>')}
   /* tableau en direct */
   const pas=new Set(passed(sid).map(p=>p.id));let h='';
   if(s)for(const[k,l]of CATS){const list=prods(sid,k);if(!list.length)continue;
     h+=`<h3>${l}</h3><div class="scroll"><table class="grid"><thead><tr><th>Produit</th>${ppl.map(p=>`<th class="n">${esc(p)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>`+
     list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);return `<td class="n cell${n==null&&pas.has(p.id)?' lo':''}" data-cell="${esc(p.id)}" data-who="${esc(pp)}">${n!=null?fmt(n):pas.has(p.id)?'manque':'·'}</td>`}).join('');
-      return `<tr><td><div class="livename"><b>${esc(p.name)}</b><span class="adm">${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
+      return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}</b><span class="adm"><label>${p.photo?'Changer la photo':'Photo'}<input type="file" accept="image/*" data-pphoto="${esc(p.id)}"></label>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
   $('#liveout').innerHTML=s?(h?(ppl.length?'':'<p class="note">Personne n’a encore choisi son nom.</p>')+h+'<p class="note">Touche une case pour noter à la place de quelqu’un.</p>':'<p class="note">Les produits ajoutés apparaîtront ici.</p>'):'';
   const mm=s?ppl.map(pp=>[pp,missing(sid,pp)]).filter(x=>x[1].length):[];
   $('#missout').innerHTML=mm.length?`<div class="msg err"><b>Notes manquantes</b>${mm.map(([pp,l])=>`<div style="font-size:14px"><b>${esc(pp)}</b> : ${l.map(x=>esc(x.name)).join(', ')}</div>`).join('')}</div>`:'';
@@ -604,7 +652,7 @@ function recapBook(sid){
 /* ---------- writes ---------- */
 async function joinSoiree(name){const sid=curSid();if(!db||!sid||!name)return;const id=`${sid}__${slug(name)}`;if(S.parts.some(p=>p.id===id))return;
   try{await db.doc('participants/'+id).set({sid,name,at:new Date().toISOString()})}catch(e){werr(e)}}
-function toast(t,undo){$('#toastt').textContent=t;$('#toastu').hidden=!undo;undoFn=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:3500)}
+function toast(t,undo,cls){$('#toast').className='toast'+(cls?' '+cls:'');$('#toastt').textContent=t;$('#toastu').hidden=!undo;undoFn=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:cls?8000:4000)}
 function netPill(){const p=$('#pill');if(!navigator.onLine){p.className='pill';p.textContent=pending?`Hors ligne · ${pending} note${pending>1?'s':''} en attente`:'Hors ligne';p.hidden=false}else if(pending>0&&slowNet){p.className='pill wait';p.textContent='Envoi en cours…';p.hidden=false}else p.hidden=true}
 let slowNet=false;addEventListener('online',netPill);addEventListener('offline',netPill);
 async function saveNote(pid,person,val,quiet){const sid=curSid();if(!db||!sid)return;const id=nid(sid,pid,person),prev=myNote(sid,pid,person),p=S.produits.find(x=>x.id===pid);
@@ -624,10 +672,13 @@ function closeSheet(){$('#sheet').classList.remove('on');sheetCtx=null;half=fals
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('button,td.cell');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('button,td.cell,img[data-zoom]');if(!t)return;const d=t.dataset;
   if(d.me!==undefined){const sid=curSid(),has=sid&&notesOf(sid).some(x=>slug(x.person)===slug(d.me));
     if(has&&askMe!==d.me){askMe=d.me;render();clearTimeout(askT);askT=setTimeout(()=>{askMe=null;render()},4000);return}
-    askMe=null;me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);scrollTo(0,0);render();if(has)toast(`Content de te revoir, ${me} ! Tes notes sont là.`);return}
+    askMe=null;me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);scrollTo(0,0);if(has)toast(`Content de te revoir, ${me} ! Tes notes sont là.`);render();return}
+  if(d.ping||d.pingall){const sid=curSid(),s=soir(sid),cur=s&&prods(sid).find(p=>p.id===s.current);if(!cur)return;
+    const names=d.ping?[d.ping]:partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null);t.disabled=true;await ping(sid,cur,names);return}
+  if(d.zoom){const p=S.produits.find(x=>x.id===d.zoom);if(p&&okPh(p.photo))openBig(`<img class="pbig" src="${p.photo}" alt=""><h2>${esc(p.name)}</h2>`);return}
   if(d.rc){reccat=d.rc;render();return}
   if(d.ac){arcat=d.ac;render();return}
   if(d.p){openSheet(d.p,me);return}
@@ -656,16 +707,21 @@ $('#xls').onclick=async()=>{if(!recSid||!soir(recSid)||hidden(recSid))return;con
   catch(e){b.textContent='Téléchargement impossible'}
   setTimeout(()=>b.textContent="Télécharger l'Excel",3000)};
 $('#fpers').onsubmit=async e=>{e.preventDefault();const n=$('#persn').value.trim().replace(/\s+/g,' ');if(!n)return;const p=pers(n);if(!p)await adminSet('personnes/'+slug(n),{name:n,photo:null});$('#persn').value=''};
-async function toPhoto(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
-  const sz=192,c=document.createElement('canvas');c.width=c.height=sz;const m=Math.min(img.naturalWidth,img.naturalHeight);
-  c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/3,m,m,0,0,sz,sz);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
-document.addEventListener('change',async e=>{const n=e.target.dataset&&e.target.dataset.photo;if(n==null||!e.target.files[0])return;
+async function toPhoto(file,sz=192,q=.82,top=3){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  const c=document.createElement('canvas');c.width=c.height=sz;const m=Math.min(img.naturalWidth,img.naturalHeight);
+  c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/top,m,m,0,0,sz,sz);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
+let pphoto=null;
+document.addEventListener('change',async e=>{const ds=e.target.dataset||{},f=e.target.files&&e.target.files[0];
+  if(e.target.id==='pphoto'&&f){try{pphoto=await toPhoto(f,320,.72,2);$('#pprev').src=pphoto;$('#pprev').hidden=false;$('#pnoph').hidden=false}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
+  if(ds.pphoto&&f){try{const ph=await toPhoto(f,320,.72,2);await adminSet('produits/'+ds.pphoto,{photo:ph},true)}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
+  const n=ds.photo;if(n==null||!f)return;
   try{const ph=await toPhoto(e.target.files[0]);const p=pers(n);await adminSet('personnes/'+slug(n),{name:p?p.name:n,photo:ph})}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value=''});
+$('#pnoph').onclick=()=>{pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true};
 $('#recsel').onchange=e=>{recSid=e.target.value;reccat=null;render()};
 $('#copy').onclick=async()=>{if(!recSid||hidden(recSid))return;const t=recapText(recSid);try{if(navigator.share){await navigator.share({title:'La Fromagerie',text:t});return}await navigator.clipboard.writeText(t);$('#copy').textContent='Copié !'}catch(e){if(e&&e.name==='AbortError')return;$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Partager',2000)};
 $('#fprod').onsubmit=async e=>{e.preventDefault();const sid=curSid();const name=$('#pname').value.trim();if(!sid||!name)return;
   const c=document.querySelector('input[name=pcat]:checked').value;const id=sid+'__'+Date.now().toString(36);
-  await adminSet('produits/'+id,{sid,name,cat:c,by:$('#pby').value.trim()||null,order:Date.now()});$('#pname').value='';$('#pby').value='';$('#pname').focus()};
+  await adminSet('produits/'+id,{sid,name,cat:c,by:$('#pby').value.trim()||null,order:Date.now(),...(pphoto?{photo:pphoto}:{})});$('#pname').value='';$('#pby').value='';pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true;$('#pname').focus()};
 $('#fsoir').onsubmit=async e=>{e.preventDefault();const name=$('#sname').value.trim(),date=$('#sdate').value;if(!name)return;let id=(date||'s')+'-'+slug(name).slice(0,30);if(soir(id))id+='-'+Date.now().toString(36).slice(-4);
   await adminSet('soirees/'+id,{name,date,closed:false,current:null,vus:[],suspense:$('#ssusp').checked,at:new Date().toISOString()});await adminSet('config/app',{...S.config,current:id});$('#sname').value='';$('#ssusp').checked=false;$('#dnew').open=false};
 $('#cursel').onchange=async e=>{await adminSet('config/app',{...S.config,current:e.target.value})};
@@ -695,14 +751,14 @@ $('#bigqr').onclick=()=>{drawQR();openBig(`<h2>Scanne pour noter</h2><div class=
 let showSt=null;
 function showSteps(sid){const steps=[];for(const[k,l]of CATS){const st=stats(sid,k);if(!st.rank.length)continue;const r=st.rank,pp=st.jg;
     steps.push({h:l,t:'Place aux résultats',b:''});
-    if(r.length>3)steps.push({h:l+' · le moins bon',t:r.at(-1).name,b:fmt(r.at(-1).avg)+' / 10'});
+    if(r.length>3)steps.push({ph:okPh(r.at(-1).photo)?r.at(-1).photo:null,h:l+' · le moins bon',t:r.at(-1).name,b:fmt(r.at(-1).avg)+' / 10'});
     if(pp.length>1)steps.push({h:'Le plus exigeant',t:pp[0].name,b:'moyenne '+fmt(pp[0].avg),a:pp[0].name},{h:'Le plus généreux',t:pp.at(-1).name,b:'moyenne '+fmt(pp.at(-1).avg),a:pp.at(-1).name});
-    [2,1,0].forEach(i=>{const x=r[i];if(!x)return;const lab=x.rk===1&&!x.tie?'Le grand gagnant':(x.rk===1?'1re':x.rk+'e')+' place'+(x.tie?' ex æquo':'');steps.push({h:l+' · '+lab,t:r[i].name,b:fmt(r[i].avg)+' / 10'+(r[i].by?' · apporté par '+r[i].by:'')})})}
+    [2,1,0].forEach(i=>{const x=r[i];if(!x)return;const lab=x.rk===1&&!x.tie?'Le grand gagnant':(x.rk===1?'1re':x.rk+'e')+' place'+(x.tie?' ex æquo':'');steps.push({ph:okPh(r[i].photo)?r[i].photo:null,h:l+' · '+lab,t:r[i].name,b:fmt(r[i].avg)+' / 10'+(r[i].by?' · apporté par '+r[i].by:'')})})}
   const ns=notesOf(sid),tp=twinPairs(ns,Math.max(3,Math.ceil(new Set(ns.map(n=>n.pid)).size/2)));
   if(tp.length&&steps.length)steps.splice(1,0,{h:'Les jumeaux de goût de la soirée',t:`${tp[0].a} et ${tp[0].b}`,b:pts(tp[0].d)+' d’écart en moyenne',a:tp[0].a,a2:tp[0].b});
   return steps}
 function drawShow(){const st=showSt;if(!st)return;const x=st.steps[st.i];
-  $('#bigin').innerHTML=`<p>${esc(x.h)}</p>${x.a?`<div class="duo">${av(x.a,120)}${x.a2?av(x.a2,120):''}</div>`:''}<div class="step">${esc(x.t)}</div>${x.b?`<div class="sc">${esc(x.b)}</div>`:''}<p class="hint">${st.i<st.steps.length-1?'Touche l’écran pour la suite':'Fin, bravo à tous !'}</p>`}
+  $('#bigin').innerHTML=`<p>${esc(x.h)}</p>${x.ph?`<img class="pbig" src="${x.ph}" alt="">`:''}${x.a?`<div class="duo">${av(x.a,120)}${x.a2?av(x.a2,120):''}</div>`:''}<div class="step">${esc(x.t)}</div>${x.b?`<div class="sc">${esc(x.b)}</div>`:''}<p class="hint">${st.i<st.steps.length-1?'Touche l’écran pour la suite':'Fin, bravo à tous !'}</p>`}
 $('#show').onclick=()=>{if(!recSid||hidden(recSid))return;const steps=showSteps(recSid);if(!steps.length)return;showSt={steps,i:0};openBig('');drawShow()};
 $('#big').addEventListener('click',e=>{if(!showSt||e.target.id==='bigx')return;if(showSt.i<showSt.steps.length-1){showSt.i++;drawShow()}else closeBig()});
 $('#cpurl').onclick=async()=>{try{await navigator.clipboard.writeText(siteUrl());$('#cpurl').textContent='Copié !'}catch(e){$('#url').select()}setTimeout(()=>$('#cpurl').textContent='Copier le lien',2000)};
