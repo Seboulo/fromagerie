@@ -429,7 +429,7 @@ function renderArch(){
 }
 
 function renderAdmin(){
-  const sid=curSid(),s=soir(sid);drawQR();$('#cimp').hidden=S.ready<NSUB||S.soirees.length>0;
+  const sid=curSid(),s=soir(sid);drawQR();$('#cimp').hidden=S.ready<NSUB||S.soirees.some(x=>x.importe);
   const sorted=bydate();
   const opts='<option value="">Aucune soirée ouverte</option>'+sorted.map(x=>`<option value="${esc(x.id)}"${x.id===sid?' selected':''}>${esc(x.name)}${x.date?' · '+fdate(x.date):''}</option>`).join('');
   const cs=$('#cursel');if(cs.dataset.o!==opts){cs.innerHTML=opts;cs.dataset.o=opts}
@@ -588,8 +588,8 @@ const siteUrl=()=>location.href.split('#')[0];
 $('#cpurl').onclick=async()=>{try{await navigator.clipboard.writeText(siteUrl());$('#cpurl').textContent='Copié !'}catch(e){$('#url').select()}setTimeout(()=>$('#cpurl').textContent='Copier le lien',2000)};
 let qrDone=false;function drawQR(){if(qrDone)return;$('#url').value=siteUrl();if(!window.qrcode){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=drawQR;sc.onerror=()=>{$('#qr').innerHTML='<img src="qr.png" alt="QR code du site" style="width:min(240px,70vw)">';qrDone=true};if(!document.querySelector('script[data-qr]')){sc.dataset.qr='1';document.head.appendChild(sc)}return}
   const q=qrcode(0,'M');q.addData(siteUrl());q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});qrDone=true}
-$('#imp').onclick=async()=>{const b=$('#imp');if(S.soirees.length){$('#cimp').hidden=true;return}b.disabled=true;b.textContent='Import en cours…';
-  try{const r=await fetch('historique.json',{cache:'no-store'});const ops=await r.json();const batch=db.batch();for(const o of ops)batch.set(db.doc(o.path),o.data);await batch.commit();b.textContent='Historique importé'}
+$('#imp').onclick=async()=>{const b=$('#imp');if(S.soirees.some(x=>x.importe)){$('#cimp').hidden=true;return}b.disabled=true;b.textContent='Import en cours…';
+  try{const r=await fetch('historique.json',{cache:'no-store'});const ops=await r.json();const batch=db.batch();for(const o of ops){if(o.path.startsWith('config/'))continue;batch.set(db.doc(o.path),o.data)}await batch.commit();b.textContent='Historique importé'}
   catch(e){b.disabled=false;b.textContent="Importer l'historique";status(e&&e.code==='permission-denied'?"Seul le gérant peut importer : connecte-toi d'abord.":"L'import a échoué. Réessaie.",true)}};
 {const n=new Date();$('#sdate').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
 
