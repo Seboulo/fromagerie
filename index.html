@@ -333,7 +333,8 @@ const nid=(sid,pid,person)=>`${sid}__${pid}__${slug(person)}`;
 const myNote=(sid,pid,person)=>{const n=S.byId.get(nid(sid,pid,person));return n?n.note:null};
 const partsOf=sid=>{const m=new Map();for(const p of S.parts)if(p.sid===sid)m.set(slug(p.name),p.name);for(const n of notesOf(sid))if(!m.has(slug(n.person)))m.set(slug(n.person),n.person);return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr'))};
 const pers=n=>S.pers.find(x=>x.id===slug(n));
-const av=(n,sz)=>{const p=pers(n),st=sz?` style="--s:${sz}px"`:'';const ph=p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo)?p.photo:null;return ph?`<img class="av"${st} src="${ph}" alt="">`:`<span class="av"${st} aria-hidden="true">${esc((String(n).trim()[0]||'?').toUpperCase())}</span>`};
+const av=(n,sz)=>{const p=pers(n),st=sz?` style="--s:${sz}px"`:'';const ph=p&&typeof p.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo)?p.photo:null;return ph?`<img class="av"${st} src="${ph}" alt="">`:`<span class="av"${st} aria-hidden="true">${esc(ini(n))}</span>`};
+const ini=n=>{const w=String(n).replace(/\(.*?\)/g,'').trim().split(/\s+/).filter(Boolean);return((w[0]||'?')[0]+(w.length>1?w.at(-1)[0]:'')).toUpperCase()};
 const allNames=()=>{const m=new Map();for(const p of S.pers)if(p.name)m.set(slug(p.name),p.name);for(const n of S.all)if(!m.has(slug(n.person)))m.set(slug(n.person),n.person);for(const p of S.parts)if(!m.has(slug(p.name)))m.set(slug(p.name),p.name);return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr'))};
 
 function status(t,err){const el=$('#status');if(!t){el.hidden=true;return}el.hidden=false;el.className='msg'+(err?' err':'');el.textContent=t}
@@ -354,6 +355,7 @@ function render(){
   $('#sub').textContent=s?`${s.name}${s.date?' · '+fdate(s.date):''}${s.closed?' · notes fermées':''}`:'Chacun note, de 0 à 10.';
   let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='gerer'&&!admin))v='noter';
   if(!S.any)return;
+  splitLydia();
   if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='gerer')renderAdmin();else renderRate();
   if($('#sheet').classList.contains('on')&&sheetCtx)drawPad();
 }
@@ -461,6 +463,11 @@ function renderArch(){
   $('#artbl').innerHTML=tbl;
 }
 
+let splitDone=false;
+function splitLydia(){if(splitDone||!admin||S.ready<NSUB||S.config.lydiaSplit)return;const l=S.pers.find(p=>p.id==='lydia');
+  if(!l||S.all.some(x=>slug(x.person)==='lydia'))return;splitDone=true;const b=db.batch();
+  b.delete(db.doc('personnes/lydia'));for(const n of['Lydia V','Lydia T'])if(!pers(n))b.set(db.doc('personnes/'+slug(n)),{name:n,photo:null});
+  b.set(db.doc('config/app'),{lydiaSplit:true},{merge:true});b.commit().catch(()=>{splitDone=false})}
 function renderAdmin(){
   const sid=curSid(),s=soir(sid);drawQR();$('#cimp').hidden=S.ready<NSUB||S.soirees.some(x=>x.importe);
   const sorted=bydate();
@@ -490,7 +497,7 @@ function renderAdmin(){
   /* dégustateurs et photos */
   const pl=allNames(),inS=new Set(ppl.map(slug));
   const pk=pl.join('|')+S.pers.map(p=>p.id+(p.photo?p.photo.length:0)).join('|')+[...inS].join('|');
-  if($('#perslist').dataset.k!==pk){$('#perslist').dataset.k=pk;$('#perslist').innerHTML=pl.map(n=>{const p=pers(n);return `<div class="item" style="flex-wrap:wrap">${av(n,48)}<span class="nm">${esc(n)}</span><span class="adm"><label>Photo<input type="file" accept="image/*" data-photo="${esc(n)}"></label>${p&&p.photo?`<button class="ghost" data-nophoto="${esc(n)}">Sans photo</button>`:''}${inS.has(slug(n))?`<button class="ghost" data-delp="${esc(n)}">Retirer de la soirée</button>`:''}</span></div>`}).join('')}
+  if($('#perslist').dataset.k!==pk){$('#perslist').dataset.k=pk;$('#perslist').innerHTML=pl.map(n=>{const p=pers(n);return `<div class="item" style="flex-wrap:wrap">${av(n,48)}<span class="nm">${esc(n)}</span><span class="adm"><label>Photo<input type="file" accept="image/*" data-photo="${esc(n)}"></label>${p&&p.photo?`<button class="ghost" data-nophoto="${esc(n)}">Sans photo</button>`:''}${inS.has(slug(n))?`<button class="ghost" data-delp="${esc(n)}">Retirer de la soirée</button>`:p&&!S.all.some(x=>slug(x.person)===slug(n))?`<button class="ghost" data-forget="${esc(p.id)}">Retirer de la liste</button>`:''}</span></div>`}).join('')}
 }
 
 /* ---------- Excel (.xlsx) sans bibliothèque ---------- */
@@ -584,6 +591,8 @@ document.addEventListener('click',async e=>{
   if(d.nophoto){const p=pers(d.nophoto);if(p)await adminSet('personnes/'+p.id,{photo:null},true);return}
   if(d.del){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Supprimer'},3000);return}
     const sid=curSid();try{for(const n of S.notes.filter(n=>n.pid===d.del&&n.sid===sid))await db.doc('notes/'+n.id).delete();await db.doc('produits/'+d.del).delete()}catch(er){status("La suppression a échoué.",true)}return}
+  if(d.forget){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Retirer de la liste'},3000);return}
+    try{await db.doc('personnes/'+d.forget).delete()}catch(er){status(er&&er.code==='permission-denied'?"Seul le gérant peut faire ça : connecte-toi d'abord.":'La suppression a échoué.',true)}return}
   if(d.delp){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Retirer de la soirée'},3000);return}
     const sid=curSid();try{for(const n of S.notes.filter(n=>n.sid===sid&&slug(n.person)===slug(d.delp)))await db.doc('notes/'+n.id).delete();await db.doc('participants/'+sid+'__'+slug(d.delp)).delete()}catch(er){status("La suppression a échoué.",true)}return}
 });
