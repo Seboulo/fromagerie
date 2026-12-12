@@ -157,6 +157,7 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .prow{display:flex;gap:10px;align-items:center}.prow img{width:56px;height:56px;border-radius:12px;object-fit:cover}
 .livename .adm label{display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:12px;border:2px solid var(--line);font-size:13px;font-weight:600;cursor:pointer}
 .focus .ttl .score{margin-left:auto;flex:none;min-width:64px;height:64px;padding:0 8px;border-radius:16px;display:grid;place-items:center;font:800 30px Rubik;background:var(--y);color:var(--yink)}
+.vegbtn{display:block;width:100%;margin-top:12px;min-height:44px;background:rgba(255,255,255,.16);color:inherit;border:2px solid rgba(255,255,255,.35);font-size:15px;font-weight:600}
 .verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .verdict div{background:var(--card);border-radius:14px;padding:10px 12px;border:2px solid var(--line)}.verdict span{display:block;font-size:13px;color:var(--mute)}.verdict b{font:800 30px Rubik}
 .vline{font-size:14px;margin:0 0 12px}
@@ -179,6 +180,8 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .camgal input{position:absolute;width:1px;height:1px;opacity:0}
 .cambot .sp{width:96px}
 #camerr{padding:24px;text-align:center;max-width:420px;line-height:1.45}
+button.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+button.danger.arm{background:var(--redbg);color:#fff;border-color:var(--redbg)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--red)}
 .tws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0}
@@ -274,6 +277,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
           <p class="note m0" id="curinfo"></p>
           <button id="tog">Fermer les notes</button>
           <button id="susp" class="ghost" hidden></button>
+          <button id="delsoir" class="ghost danger" hidden>Supprimer cette soirée</button>
           <details id="dnew" class="more"><summary>Créer une nouvelle soirée</summary>
             <form id="fsoir" class="sub">
               <input id="sname" required maxlength="60" placeholder="Nom, par ex. Fromagerie de Noël" aria-label="Nom de la soirée">
@@ -336,6 +340,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
     <small id="shwho" style="font-weight:600"></small>
     <h3 id="shname"></h3>
     <div id="shpad"></div>
+    <button id="shveg" class="ghost" hidden style="width:100%;margin-top:10px"></button>
     <div class="acts"><button id="shclr" class="ghost">Effacer ma note</button><button id="shx">Fermer</button></div>
   </div>
 </div>
@@ -386,7 +391,11 @@ function twinsBlock(pairs,title){if(!pairs.length)return'';const b=pairs[0],w=pa
 const okPh=x=>typeof x==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x);
 const pth=(p,zoom)=>p&&okPh(p.photo)?`<img class="pth" src="${p.photo}" alt=""${zoom?` data-zoom="${esc(p.id)}"`:''}>`:'';
 /* verdict : moyenne de la tablée, visible quand tout le monde a noté (et que soi-même on a noté) */
-const everyoneRated=(sid,p)=>{const ppl=partsOf(sid);return ppl.length>0&&ppl.every(pp=>myNote(sid,p.id,pp)!=null)};
+/* végétariens : ils passent les charcuteries (choix enregistré pour la soirée) */
+const partDoc=(sid,n)=>S.parts.find(x=>x.id===`${sid}__${slug(n)}`);
+const isVeg=(sid,n)=>!!(partDoc(sid,n)||{}).veg;
+const excused=(sid,n,p)=>!!p&&p.cat==='charcuterie'&&isVeg(sid,n)&&myNote(sid,p.id,n)==null;
+const everyoneRated=(sid,p)=>{const ppl=partsOf(sid);return ppl.length>0&&ppl.every(pp=>myNote(sid,p.id,pp)!=null||excused(sid,pp,p))&&ppl.some(pp=>myNote(sid,p.id,pp)!=null)};
 const verdictOK=(sid,s,p)=>!hidden(sid)&&myNote(sid,p.id,me)!=null&&(s.closed||everyoneRated(sid,p)||(p.id!==s.current&&Array.isArray(s.vus)&&s.vus.includes(p.id)));
 function verdict(sid,p){const ns=notesOf(sid).filter(n=>n.pid===p.id);if(!ns.length)return null;const a=avg(ns.map(n=>n.note));
   const close=[...ns].sort((x,y)=>Math.abs(x.note-a)-Math.abs(y.note-a))[0],hi=ns.reduce((m,n)=>n.note>m.note?n:m),lo=ns.reduce((m,n)=>n.note<m.note?n:m);return{avg:a,n:ns.length,close,hi,lo}}
@@ -421,7 +430,7 @@ const prods=(sid,c)=>S.produits.filter(p=>p.sid===sid&&(!c||p.cat===c)).sort((a,
 const notesOf=sid=>S.all.filter(n=>n.sid===sid);
 function passed(sid){const s=soir(sid);if(!s)return[];const ppl=partsOf(sid);const need=Math.max(2,Math.ceil(ppl.length/2));const cnt={};for(const n of notesOf(sid))cnt[n.pid]=(cnt[n.pid]||0)+1;const vus=Array.isArray(s.vus)?s.vus:[];
   return prods(sid).filter(p=>p.id!==s.current&&(vus.includes(p.id)||(cnt[p.id]||0)>=need)).sort((a,b)=>{const ia=vus.indexOf(a.id),ib=vus.indexOf(b.id);return(ia<0?1e9:ia)-(ib<0?1e9:ib)||(a.order||0)-(b.order||0)})}
-const missing=(sid,person)=>passed(sid).filter(p=>myNote(sid,p.id,person)==null);
+const missing=(sid,person)=>passed(sid).filter(p=>myNote(sid,p.id,person)==null&&!excused(sid,person,p));
 const nid=(sid,pid,person)=>`${sid}__${pid}__${slug(person)}`;
 const myNote=(sid,pid,person)=>{const n=S.byId.get(nid(sid,pid,person));return n?n.note:null};
 const partsOf=sid=>{const m=new Map();for(const p of S.parts)if(p.sid===sid)m.set(slug(p.name),p.name);for(const n of notesOf(sid))if(!m.has(slug(n.person)))m.set(slug(n.person),n.person);return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr'))};
@@ -456,6 +465,7 @@ function render(){
 function catTabs(cur,attr,sid){return `<div class="cats">${CATS.map(([k,l])=>{const n=sid?prods(sid,k).length:1;return n?`<button ${attr}="${k}" aria-pressed="${k===cur}">${l}</button>`:''}).join('')}</div>`}
 /* clavier de note : 0 à 10, et ½ pour les demi-points */
 function pad(sel){return `<div class="pad">${[...Array(11).keys()].map(i=>{const v=half&&i<10?i+.5:i;return `<button data-v="${v}" class="${sel===v?'sel':''}"${half&&i===10?' disabled':''}>${fmt(v)}</button>`}).join('')}<button data-half="1" class="half${half?' sel':''}" aria-pressed="${half}" aria-label="Demi-point">½</button></div>`}
+const vegBtn=p=>p.cat==='charcuterie'?'<button class="vegbtn" data-veg="1">🌱 Je suis végétarien, je passe les charcuteries</button>':'';
 const catLbl=p=>(p.cat==='charcuterie'?'Charcuterie':'Fromage')+(p.by?' · apporté par '+esc(p.by):'');
 
 function renderTwin(){const ns=S.all.filter(n=>!hidden(n.sid)),t=twinOf(twinPairs(ns,8),me);
@@ -474,16 +484,17 @@ function renderRate(){
   const list=prods(sid),vus=Array.isArray(s.vus)?s.vus:[],rated=p=>myNote(sid,p.id,me)!=null;
   const cur=list.find(p=>p.id===s.current),miss=s.closed?[]:missing(sid,me);
   const shown=vus.length?list.filter(p=>vus.includes(p.id)||p.id===s.current||rated(p)):list;
-  const nDone=shown.filter(rated).length;
-  $('#prog').textContent=shown.length?`${nDone} sur ${shown.length} noté${nDone>1?'s':''}`:'';
+  const nDone=shown.filter(rated).length;const nVeg=shown.filter(p=>excused(sid,me,p)).length;
+  $('#prog').textContent=shown.length?`${nDone} sur ${shown.length-nVeg} noté${nDone>1?'s':''}${nVeg?' · 🌱 végétarien':''}`:'';
   let h;
   if(s.closed)h=`<div class="focus done"><h3>Les notes sont fermées</h3><p>Merci ! Le récapitulatif est prêt.</p><a class="btn" href="#recap">Voir le récap</a></div>`;
   else if(!list.length)h=`<div class="focus done"><h3>Ça va commencer</h3><p>Le premier produit apparaîtra ici dès que le gérant le lance.</p></div>`;
   else if(miss.length){const p=miss[0];focusPid=p.id;
-    h=`<div class="focus catch"><small>À rattraper · encore ${miss.length}</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}<p class="tip">Tu es arrivé après ce produit : note-le pour passer au suivant.</p></div>`}
-  else if(cur&&!rated(cur)){focusPid=cur.id;h=`<div class="focus now"><small>On goûte maintenant</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3><p>${catLbl(cur)}</p></div></div>${pad(null)}</div>`}
-  else if(!cur&&!vus.length&&list.some(p=>!rated(p))){const p=list.find(p=>!rated(p));focusPid=p.id;h=`<div class="focus now"><small>À noter</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}</div>`}
-  else if(cur){const mine=myNote(sid,cur.id,me),ok=verdictOK(sid,s,cur),v=ok?verdict(sid,cur):null,wait=partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null);
+    h=`<div class="focus catch"><small>À rattraper · encore ${miss.length}</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}<p class="tip">Tu es arrivé après ce produit : note-le pour passer au suivant.</p>${vegBtn(p)}</div>`}
+  else if(cur&&excused(sid,me,cur))h=`<div class="focus done"><small>On goûte maintenant</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3><p>${catLbl(cur)}</p></div></div><p>🌱 Tu passes ton tour sur les charcuteries. Le prochain produit apparaîtra ici tout seul.</p><button class="ghost" data-veg="0">Finalement, je goûte</button></div>`;
+  else if(cur&&!rated(cur)){focusPid=cur.id;h=`<div class="focus now"><small>On goûte maintenant</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3><p>${catLbl(cur)}</p></div></div>${pad(null)}${vegBtn(cur)}</div>`}
+  else if(!cur&&!vus.length&&list.some(p=>!rated(p)&&!excused(sid,me,p))){const p=list.find(p=>!rated(p)&&!excused(sid,me,p));focusPid=p.id;h=`<div class="focus now"><small>À noter</small><div class="ttl">${pth(p,1)}<div><h3>${esc(p.name)}</h3><p>${catLbl(p)}</p></div></div>${pad(null)}${vegBtn(p)}</div>`}
+  else if(cur){const mine=myNote(sid,cur.id,me),ok=verdictOK(sid,s,cur),v=ok?verdict(sid,cur):null,wait=partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null&&!excused(sid,pp,cur));
     h=`<div class="focus done"><small>${v?'Le verdict':'C\'est noté'}</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3></div>${v?'':`<span class="score" aria-label="Ta note">${fmt(mine)}</span>`}</div>`+
       (v?verdictHTML(v,mine):hidden(sid)?`<p>Mode suspense : les moyennes seront dévoilées à la fin.</p>`:`<p>Le verdict tombe quand tout le monde aura noté${wait.length?` (on attend ${wait.length>3?wait.length+' personnes':wait.map(esc).join(', ')})`:''}.</p>`)+
       `<button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
@@ -494,7 +505,7 @@ function renderRate(){
   if(lastCur!==undefined&&curId&&curId!==lastCur&&focusPid===curId){const f=$('#focus .focus');if(f)f.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}if(location.hash.slice(1)!=='gerer')scrollTo({top:0,behavior:'smooth'})}
   lastCur=curId;
   const cats=CATS.filter(([k])=>shown.some(p=>p.cat===k));
-  $('#mylist').innerHTML=shown.length?`<h3>Mes notes</h3>`+cats.map(([k,l])=>(cats.length>1?`<p class="note" style="margin:14px 0 6px;font-weight:600">${l}</p>`:'')+`<div class="list">${shown.filter(p=>p.cat===k).map(p=>{const n=myNote(sid,p.id,me),m=miss.some(x=>x.id===p.id);const vd=n!=null&&verdictOK(sid,s,p)?verdict(sid,p):null;return `<button class="item" data-p="${esc(p.id)}" ${s.closed?'disabled':''}>${pth(p)}<span class="nm">${esc(p.name)}${p.by?`<span class="by">apporté par ${esc(p.by)}</span>`:''}${vd?`<span class="by">La tablée : <b>${fmt(vd.avg)}</b></span>`:''}</span><span class="chip ${n!=null?'set'+heat(n):m?'miss':''}">${n!=null?fmt(n):m?'!':'–'}</span></button>`}).join('')}</div>`).join('')+(vus.length&&list.length>shown.length&&!s.closed?`<p class="note">Encore ${list.length-shown.length} produit${list.length-shown.length>1?'s':''} à venir.</p>`:''):'';
+  $('#mylist').innerHTML=shown.length?`<h3>Mes notes</h3>`+cats.map(([k,l])=>(cats.length>1?`<p class="note" style="margin:14px 0 6px;font-weight:600">${l}</p>`:'')+`<div class="list">${shown.filter(p=>p.cat===k).map(p=>{const n=myNote(sid,p.id,me),m=miss.some(x=>x.id===p.id);const vd=n!=null&&verdictOK(sid,s,p)?verdict(sid,p):null;return `<button class="item" data-p="${esc(p.id)}" ${s.closed?'disabled':''}>${pth(p)}<span class="nm">${esc(p.name)}${p.by?`<span class="by">apporté par ${esc(p.by)}</span>`:''}${vd?`<span class="by">La tablée : <b>${fmt(vd.avg)}</b></span>`:''}</span><span class="chip ${n!=null?'set'+heat(n):m?'miss':''}">${n!=null?fmt(n):m?'!':excused(sid,me,p)?'🌱':'–'}</span></button>`}).join('')}</div>`).join('')+(vus.length&&list.length>shown.length&&!s.closed?`<p class="note">Encore ${list.length-shown.length} produit${list.length-shown.length>1?'s':''} à venir.</p>`:''):'';
 }
 
 function stats(sid,k){
@@ -577,7 +588,7 @@ function logoCount(sid,s){const vus=s&&Array.isArray(s.vus)?s.vus:[],ns=sid?note
   const t=s?`${n} produit${n>1?'s':''} goûté${n>1?'s':''} ce soir`:'Aucune soirée en cours';if($('#logot').textContent!==t)$('#logot').textContent=t;
   if(n===logoN)return;const up=logoN!==null&&n>logoN;logoN=n;$('#logon').textContent=n>99?'99+':n;
   if(up){const g=$('#logotag');g.classList.remove('bump');void g.getBBox();g.classList.add('bump')}}
-function lateHTML(sid,cur,ppl){const late=ppl.filter(pp=>myNote(sid,cur.id,pp)==null);if(!late.length)return'';
+function lateHTML(sid,cur,ppl){const late=ppl.filter(pp=>myNote(sid,cur.id,pp)==null&&!excused(sid,pp,cur));if(!late.length)return'';
   const rec=pp=>{const d=S.parts.find(x=>x.id===`${sid}__${slug(pp)}`);return d&&d.ping&&d.pingPid===cur.id&&Date.now()-d.ping<30000};
   return `<p class="note m0">Pas encore noté (touche pour relancer)</p><div class="late">${late.map(pp=>`<button class="${rec(pp)?'done':''}" data-ping="${esc(pp)}" ${rec(pp)?'disabled':''}>${av(pp)}${esc(pp)} ${rec(pp)?'✓':'🔔'}</button>`).join('')}${late.length>1?`<button data-pingall="1">🔔 Tout le monde</button>`:''}</div>`}
 function checkAll(sid,s){if(!admin||!s||s.closed){allKey=null;return}const cur=prods(sid).find(p=>p.id===s.current);if(!cur){allKey=null;return}
@@ -585,7 +596,7 @@ function checkAll(sid,s){if(!admin||!s||s.closed){allKey=null;return}const cur=p
   if(done&&!allState){allState=true;buzz([120,80,120,80,260]);beep(3);if(undoFn&&!$('#toast').hidden)$('#toastt').textContent+=' · Tout le monde a noté !';else toast(`Tout le monde a noté ${cur.name} ! Tu peux lancer le suivant.`);const b=$('#cnow .pri');if(b)b.classList.add('flash')}else if(!done)allState=false}
 function checkPing(sid,s){if(!me||!sid||!s||s.closed)return;const d=S.parts.find(x=>x.id===`${sid}__${slug(me)}`);if(!d||!d.ping||d.ping<=pingSeen)return;
   pingSeen=d.ping;ls.set('fromagerie.ping',String(d.ping));if(Math.abs(Date.now()-d.ping)>5*60e3)return;
-  const pr=S.produits.find(x=>x.id===d.pingPid);if(pr&&myNote(sid,pr.id,me)!=null)return;
+  const pr=S.produits.find(x=>x.id===d.pingPid);if(pr&&(myNote(sid,pr.id,me)!=null||excused(sid,me,pr)))return;
   buzz([200,100,200,100,200]);beep(2);toast(`On t’attend pour ${pr?pr.name:'le produit en cours'} !`,null,'ping');
   if(location.hash.slice(1)!=='noter'&&!admin)location.hash='noter';const f=$('#focus .focus');if(f){f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}scrollTo({top:0,behavior:'smooth'})}
 async function ping(sid,cur,names){const now=Date.now();try{const b=db.batch();for(const n of names)b.set(db.doc('participants/'+sid+'__'+slug(n)),{sid,name:n,ping:now,pingPid:cur.id},{merge:true});await b.commit();setTimeout(render,30500)}catch(e){status("La relance n'a pas pu partir. Réessaie.",true)}}
@@ -594,6 +605,7 @@ function renderAdmin(){
   const sorted=bydate();
   const opts='<option value="">Aucune soirée ouverte</option>'+sorted.map(x=>`<option value="${esc(x.id)}"${x.id===sid?' selected':''}>${esc(x.name)}${x.date?' · '+fdate(x.date):''}</option>`).join('');
   const cs=$('#cursel');if(cs.dataset.o!==opts){cs.innerHTML=opts;cs.dataset.o=opts}
+  const ds=$('#delsoir');ds.hidden=!s;if(s&&ds.dataset.ok!=='1')ds.textContent=s.importe?'Supprimer cette séance (historique)':'Supprimer cette soirée';
   const su=$('#susp');su.hidden=!s||s.closed;if(s)su.textContent=s.suspense?'Mode suspense activé · désactiver':'Activer le mode suspense';
   const t=$('#tog');if(t.dataset.ok!=='1')t.textContent=s&&s.closed?'Rouvrir les notes':'Fermer les notes';t.hidden=!s;
   if(S.ready>=NSUB&&!S.soirees.some(x=>!x.closed)&&!$('#dnew').dataset.auto){$('#dnew').open=true;$('#dnew').dataset.auto='1'}
@@ -605,14 +617,14 @@ function renderAdmin(){
   if(!s)$('#cnow').innerHTML='<h3 class="m0">Produit en cours</h3><p class="note">Crée ou choisis d’abord une soirée.</p>';
   else if(s.closed)$('#cnow').innerHTML=`<h3 class="m0">Notes fermées</h3><p class="note m0">${notesOf(sid).length} notes au total. Le récap est prêt.</p><a class="btn" href="#recap">Voir le récap</a>`;
   else{const list=prods(sid),vus=Array.isArray(s.vus)?s.vus:[],cur=list.find(p=>p.id===s.current),next=list.find(p=>p.id!==s.current&&!vus.includes(p.id));
-    const got=cur?notesOf(sid).filter(n=>n.pid===cur.id).length:0;
-    $('#cnow').innerHTML=`<h3 class="m0">Produit en cours</h3>`+(cur?`<div class="prow">${pth(cur)}<p class="big">${esc(cur.name)}</p></div><p class="note m0">${got} sur ${ppl.length} ont noté${got&&got>=ppl.length?' : tout le monde a noté !':''}</p>${lateHTML(sid,cur,ppl)}`:'<p class="note m0">Aucun produit lancé.</p>')+
+    const got=cur?notesOf(sid).filter(n=>n.pid===cur.id).length:0,need=cur?ppl.filter(pp=>!excused(sid,pp,cur)).length:0;
+    $('#cnow').innerHTML=`<h3 class="m0">Produit en cours</h3>`+(cur?`<div class="prow">${pth(cur)}<p class="big">${esc(cur.name)}</p></div><p class="note m0">${got} sur ${need} ont noté${need<ppl.length?` (${ppl.length-need} végétarien${ppl.length-need>1?'s':''})`:''}${got&&everyoneRated(sid,cur)?' : tout le monde a noté !':''}</p>${lateHTML(sid,cur,ppl)}`:'<p class="note m0">Aucun produit lancé.</p>')+
       (s.closed?'':next?`<button class="pri" data-cur="${esc(next.id)}">${cur?'Produit suivant':'Lancer'} : ${esc(next.name)}</button>`:list.length?'<p class="note">Tous les produits ont été lancés. Ajoute-en un ou ferme les notes.</p>':'<p class="note">Ajoute un produit pour commencer.</p>')}
   /* tableau en direct */
   const pas=new Set(passed(sid).map(p=>p.id));let h='';
   if(s)for(const[k,l]of CATS){const list=prods(sid,k);if(!list.length)continue;
     h+=`<h3>${l}</h3><div class="scroll"><table class="grid"><thead><tr><th>Produit</th>${ppl.map(p=>`<th class="n">${esc(p)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>`+
-    list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);return `<td class="n cell${n==null&&pas.has(p.id)?' lo':heat(n)}" data-cell="${esc(p.id)}" data-who="${esc(pp)}">${n!=null?fmt(n):pas.has(p.id)?'manque':'·'}</td>`}).join('');
+    list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);const ex=excused(sid,pp,p);return `<td class="n cell${n==null&&pas.has(p.id)&&!ex?' lo':heat(n)}" data-cell="${esc(p.id)}" data-who="${esc(pp)}"${ex?' title="Végétarien"':''}>${n!=null?fmt(n):ex?'🌱':pas.has(p.id)?'manque':'·'}</td>`}).join('');
       return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}</b><span class="adm"><button class="ghost" data-cam="${esc(p.id)}">📷 ${p.photo?'Changer la photo':'Photo'}</button>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
   $('#liveout').innerHTML=s?(h?(ppl.length?'':'<p class="note">Personne n’a encore choisi son nom.</p>')+h+'<p class="note">Touche une case pour noter à la place de quelqu’un.</p>':'<p class="note">Les produits ajoutés apparaîtront ici.</p>'):'';
   const mm=s?ppl.map(pp=>[pp,missing(sid,pp)]).filter(x=>x[1].length):[];
@@ -678,8 +690,10 @@ function recapBook(sid){
   return XL(out)}
 
 /* ---------- writes ---------- */
+async function setVeg(name,v){const sid=curSid();if(!db||!sid||!name)return;if(name===me)ls.set('fromagerie.veg.'+slug(name),v?'1':null);
+  try{await db.doc('participants/'+sid+'__'+slug(name)).set({sid,name,veg:v},{merge:true});toast(v?`🌱 ${name===me?'Tu passes':name+' passe'} les charcuteries ce soir.`:`${name===me?'Tu notes':name+' note'} à nouveau les charcuteries.`)}catch(e){werr(e)}}
 async function joinSoiree(name){const sid=curSid();if(!db||!sid||!name)return;const id=`${sid}__${slug(name)}`;if(S.parts.some(p=>p.id===id))return;
-  try{await db.doc('participants/'+id).set({sid,name,at:new Date().toISOString()})}catch(e){werr(e)}}
+  try{await db.doc('participants/'+id).set({sid,name,at:new Date().toISOString(),...(name===me&&ls.get('fromagerie.veg.'+slug(name))==='1'?{veg:true}:{})})}catch(e){werr(e)}}
 function toast(t,undo,cls){$('#toast').className='toast'+(cls?' '+cls:'');$('#toastt').textContent=t;$('#toastu').hidden=!undo;undoFn=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:cls?8000:4000)}
 function netPill(){const p=$('#pill');if(!navigator.onLine){p.className='pill';p.textContent=pending?`Hors ligne · ${pending} note${pending>1?'s':''} en attente`:'Hors ligne';p.hidden=false}else if(pending>0&&slowNet){p.className='pill wait';p.textContent='Envoi en cours…';p.hidden=false}else p.hidden=true}
 let slowNet=false;addEventListener('online',netPill);addEventListener('offline',netPill);
@@ -694,7 +708,7 @@ async function adminSet(path,data,merge){try{merge?await db.doc(path).update(dat
 
 /* ---------- sheet ---------- */
 function openSheet(pid,person){const p=S.produits.find(x=>x.id===pid);if(!p)return;sheetCtx={pid,person};const n=myNote(curSid(),pid,person);half=n!=null&&n%1!==0;
-  $('#shname').textContent=p.name;$('#shwho').textContent=person===me?'Ta note':'Note de '+person;$('#shclr').textContent=person===me?'Effacer ma note':'Effacer sa note';drawPad();$('#sheet').classList.add('on');$('#shpad button')?.focus()}
+  $('#shname').textContent=p.name;$('#shwho').textContent=person===me?'Ta note':'Note de '+person;$('#shclr').textContent=person===me?'Effacer ma note':'Effacer sa note';const sv=$('#shveg'),v=isVeg(curSid(),person);sv.hidden=p.cat!=='charcuterie';sv.textContent=v?(person===me?'Je ne suis plus végétarien':`${person} n’est plus végétarien`):(person===me?'🌱 Je suis végétarien (je passe les charcuteries)':`🌱 ${person} est végétarien (passe les charcuteries)`);drawPad();$('#sheet').classList.add('on');$('#shpad button')?.focus()}
 function drawPad(){if(!sheetCtx)return;$('#shpad').innerHTML=pad(myNote(curSid(),sheetCtx.pid,sheetCtx.person))}
 function closeSheet(){$('#sheet').classList.remove('on');sheetCtx=null;half=false}
 
@@ -706,6 +720,7 @@ document.addEventListener('click',async e=>{
     askMe=null;me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);scrollTo(0,0);if(has)toast(`Content de te revoir, ${me} ! Tes notes sont là.`);render();return}
   if(d.ping||d.pingall){const sid=curSid(),s=soir(sid),cur=s&&prods(sid).find(p=>p.id===s.current);if(!cur)return;
     const names=d.ping?[d.ping]:partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null);t.disabled=true;await ping(sid,cur,names);return}
+  if(d.veg!==undefined){await setVeg(me,d.veg==='1');return}
   if(d.cam){camOpen(d.cam);return}
   if(d.zoom){const p=S.produits.find(x=>x.id===d.zoom);if(p&&okPh(p.photo)){openBig(`<img class="pbig" src="${p.photo}" alt=""><h2>${esc(p.name)}</h2><p class="hint">Touche pour fermer</p>`);bigZoom=true}return}
   if(d.rc){reccat=d.rc;render();return}
@@ -726,6 +741,7 @@ document.addEventListener('click',async e=>{
 });
 $('#shclr').onclick=async()=>{const c=sheetCtx;closeSheet();if(c)await saveNote(c.pid,c.person,null)};
 $('#shx').onclick=closeSheet;
+$('#shveg').onclick=async()=>{const c=sheetCtx;if(!c)return;closeSheet();await setVeg(c.person,!isVeg(curSid(),c.person))};
 $('#toastu').onclick=()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f)f()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeBig();if($('#cam').classList.contains('on'))camClose()}});
@@ -775,8 +791,18 @@ $('#fprod').onsubmit=async e=>{e.preventDefault();const sid=curSid();const name=
 $('#fsoir').onsubmit=async e=>{e.preventDefault();const name=$('#sname').value.trim(),date=$('#sdate').value;if(!name)return;let id=(date||'s')+'-'+slug(name).slice(0,30);if(soir(id))id+='-'+Date.now().toString(36).slice(-4);
   await adminSet('soirees/'+id,{name,date,closed:false,current:null,vus:[],suspense:$('#ssusp').checked,at:new Date().toISOString()});await adminSet('config/app',{...S.config,current:id});$('#sname').value='';$('#ssusp').checked=false;$('#dnew').open=false};
 $('#cursel').onchange=async e=>{await adminSet('config/app',{...S.config,current:e.target.value})};
+$('#delsoir').onclick=async()=>{const s=soir(curSid());if(!s)return;const b=$('#delsoir'),sid=s.id;
+  const ps=S.produits.filter(p=>p.sid===sid),nn=notesOf(sid).length;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.classList.add('arm');b.textContent=`Supprimer « ${s.name} » : ${ps.length} produit${ps.length>1?'s':''} et ${nn} note${nn>1?'s':''} ? Touche encore`;
+    setTimeout(()=>{b.dataset.ok='';b.classList.remove('arm');renderAdmin()},5000);return}
+  b.dataset.ok='';b.classList.remove('arm');b.disabled=true;b.textContent='Suppression…';
+  const refs=[...S.notes.filter(n=>n.sid===sid).map(n=>'notes/'+n.id),...ps.map(p=>'produits/'+p.id),...S.parts.filter(p=>p.sid===sid).map(p=>'participants/'+p.id),'soirees/'+sid];
+  try{for(let i=0;i<refs.length;i+=400){const bt=db.batch();for(const r of refs.slice(i,i+400))bt.delete(db.doc(r));if(i+400>=refs.length&&S.config.current===sid)bt.set(db.doc('config/app'),{current:null},{merge:true});await bt.commit()}
+    toast(`Soirée « ${s.name} » supprimée.`)}
+  catch(e){status(e&&e.code==='permission-denied'?"Seul le gérant peut supprimer une soirée : connecte-toi d'abord.":'La suppression a échoué. Réessaie.',true)}
+  finally{b.disabled=false;renderAdmin()}};
 $('#susp').onclick=async()=>{const s=soir(curSid());if(s)await adminSet('soirees/'+s.id,{suspense:!s.suspense},true)};
-$('#tog').onclick=async()=>{const s=soir(curSid());if(!s)return;const t=$('#tog');const cur=prods(s.id).find(p=>p.id===s.current),nm=s.closed?0:partsOf(s.id).reduce((a,pp)=>a+missing(s.id,pp).length+(cur&&myNote(s.id,cur.id,pp)==null?1:0),0);
+$('#tog').onclick=async()=>{const s=soir(curSid());if(!s)return;const t=$('#tog');const cur=prods(s.id).find(p=>p.id===s.current),nm=s.closed?0:partsOf(s.id).reduce((a,pp)=>a+missing(s.id,pp).length+(cur&&myNote(s.id,cur.id,pp)==null&&!excused(s.id,pp,cur)?1:0),0);
   if(nm&&t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent=`Il manque ${nm} note${nm>1?'s':''}. Fermer quand même ?`;setTimeout(()=>{t.dataset.ok='';renderAdmin()},4000);return}
   t.dataset.ok='';await adminSet('soirees/'+s.id,{closed:!s.closed},true)};
 const AUTHERR={'auth/unauthorized-domain':"Ce site n'est pas encore autorisé : dans Firebase, Authentication, Paramètres, Domaines autorisés, ajoute seboulo.github.io.",
