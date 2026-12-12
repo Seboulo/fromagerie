@@ -94,7 +94,7 @@ td.cell.lo{font-size:12px}
 .pad button.sel{background:#2a1d0b;color:#ffd65a}
 @media(prefers-reduced-motion:no-preference){.pad button{transition:transform .08s}.pad button:active{transform:scale(.92)}}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px);font-weight:600}
-.toast button{background:var(--y);color:var(--yink);min-height:40px}
+.toast button{background:var(--y);color:var(--yink);min-height:40px;flex:none}
 .pill{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:21;background:var(--redbg);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
 .pill.wait{background:var(--ink);color:var(--bg)}
 .flash{animation:flash .9s ease 2}
@@ -182,6 +182,37 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 #camerr{padding:24px;text-align:center;max-width:420px;line-height:1.45}
 button.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
 button.danger.arm{background:var(--redbg);color:#fff;border-color:var(--redbg)}
+a.link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--mute);font-weight:500;margin-left:auto}
+.who a.link+button.link{margin-left:0}
+a.btn.ghostbtn{background:var(--soft);color:var(--ink);justify-content:center}
+#pdeja{background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--ink)}
+.deja{display:block;font-size:13px;opacity:.85;margin-top:2px}
+/* carnet */
+.cartop{display:flex;align-items:center;gap:14px;margin:18px 0 4px}.cartop .av{--s:64px}
+.cl{display:grid;gap:6px}.cl .item{min-height:52px;padding:8px 12px}.cl .item .nm{font-size:15px}
+.cl small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+/* écran géant */
+body.tvmode header,body.tvmode footer,body.tvmode #status{display:none}
+body.tvmode main{max-width:none;padding:0}
+#v-tv{min-height:100dvh;background:#1c140a;color:#fbefd2;padding:2.2vw 2.6vw 5vw;font-size:1.25vw}
+.tvgrid{display:grid;grid-template-columns:minmax(0,1fr) 26vw;gap:2.4vw;min-height:calc(100dvh - 8vw)}
+.tvtop{display:flex;align-items:baseline;gap:1.4vw;margin-bottom:1.6vw}.tvtop h1{font:800 3.2vw Rubik;color:#f6c431}.tvtop span{font-size:1.6vw;opacity:.8}
+.tvcur{background:#271c0e;border:.2vw solid #4a3a20;border-radius:1.6vw;padding:2vw;display:flex;flex-direction:column;gap:1.2vw}
+.tvcur small{font-size:1.3vw;font-weight:700;color:#ff8a7e;text-transform:uppercase;letter-spacing:.06em}
+.tvprod{display:flex;gap:2vw;align-items:center}.tvprod img{width:13vw;height:13vw;border-radius:1.4vw;object-fit:cover;border:.25vw solid #f6c431}
+.tvprod h2{font:800 4.6vw/1.02 Rubik;margin:0}.tvprod p{font-size:1.6vw;margin:.4vw 0 0;opacity:.85}
+.tvppl{display:flex;flex-wrap:wrap;gap:.8vw}.tvppl>span{display:inline-flex;align-items:center;gap:.6vw;padding:.4vw 1vw .4vw .4vw;border-radius:99vw;background:#33250f;font-size:1.3vw;font-weight:600;opacity:.45}
+.tvppl>span.ok{opacity:1;background:#2f5e2f}.tvppl>span.veg{opacity:.8}.tvppl .av{--s:2.6vw;border-width:.15vw}
+.tvver{display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:center;background:#f6c431;color:#2a1d0b;border-radius:1.4vw;padding:1.4vw 2vw}
+.tvver b{font:800 7vw/1 Rubik}.tvver p{margin:0;font-size:1.6vw;font-weight:600}
+.tvside{display:flex;flex-direction:column;gap:1.6vw}
+.tvqr{background:#fff;border-radius:1.4vw;padding:1.4vw;text-align:center;color:#2a1d0b}.tvqr svg,.tvqr img{width:100%!important;height:auto;display:block}.tvqr p{margin:.6vw 0 0;font-size:1.3vw;font-weight:700}
+.tvrank{background:#271c0e;border:.2vw solid #4a3a20;border-radius:1.4vw;padding:1.4vw}.tvrank h3{font-size:1.7vw;margin:0 0 .8vw;color:#f6c431}
+.tvrank div{display:flex;justify-content:space-between;gap:1vw;font-size:1.4vw;padding:.3vw 0;border-bottom:.1vw solid #4a3a20}.tvrank div b{font-family:Rubik}
+.tvbig{font:800 5vw Rubik;color:#f6c431;margin:0}.tvbig.tvsus{font-size:2.4vw}.tvcnt{margin:0;font-size:1.6vw;font-weight:700}
+.tvbar{position:fixed;right:1.4vw;bottom:1.2vw;display:flex;gap:1vw;align-items:center;font-size:14px;opacity:.5}.tvbar:hover{opacity:1}
+.tvbar button,.tvbar a{background:#33250f;color:#fbefd2;border-radius:99px;padding:6px 14px;min-height:34px;font-size:14px;text-decoration:none}
+@media(max-width:800px){#v-tv{font-size:15px;padding:16px 14px 70px}.tvgrid{grid-template-columns:1fr;min-height:0;align-content:start;gap:14px}.tvtop{flex-wrap:wrap;gap:4px 10px;margin-bottom:12px}.tvtop h1{font-size:26px}.tvtop span{font-size:14px}.tvcur,.tvrank,.tvqr{border-radius:16px;padding:16px;gap:10px}.tvcur small,.tvppl>span,.tvqr p,.tvrank div{font-size:13px}.tvprod{gap:14px}.tvprod img{width:84px;height:84px;border-radius:12px}.tvprod h2{font-size:30px}.tvprod p,.tvver p{font-size:15px}.tvppl{gap:6px}.tvppl>span{gap:6px;padding:3px 10px 3px 3px}.tvppl .av{--s:26px}.tvver{gap:14px;border-radius:14px;padding:12px 16px}.tvver b{font-size:52px}.tvside{gap:14px}.tvqr{max-width:300px;width:100%;margin:0 auto}.tvrank h3{font-size:17px;margin-bottom:8px}.tvbig{font-size:30px}.tvbig.tvsus{font-size:20px}.tvcnt{font-size:16px}}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--red)}
 .tws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0}
@@ -241,7 +272,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
       </details>
     </div>
     <div id="rate" hidden>
-      <div class="who"><span id="meav"></span><span class="wn"><b id="mename"></b><span id="prog"></span></span><button class="link" id="chg">Pas toi ?</button></div>
+      <div class="who"><span id="meav"></span><span class="wn"><b id="mename"></b><span id="prog"></span></span><a class="link" href="#carnet" id="tocarnet">Mon carnet</a><button class="link" id="chg">Pas toi ?</button></div>
       <div id="focus"></div>
       <div id="mylist"></div>
       <div id="twin"></div>
@@ -260,6 +291,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
             <label><input type="radio" name="pcat" value="charcuterie"> Charcuterie</label>
           </div>
           <input id="pby" list="dlnames" maxlength="30" autocomplete="off" placeholder="Apporté par (facultatif)" aria-label="Apporté par">
+          <p class="note m0" id="pdeja" hidden></p>
           <div class="prow"><button type="button" class="filebtn" data-cam="new">📷 Photo (facultatif)</button><img id="pprev" alt="" hidden><button type="button" class="ghost" id="pnoph" hidden>Retirer</button></div>
           <datalist id="dlnames"></datalist>
           <button class="pri">Ajouter</button>
@@ -292,6 +324,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
           <p class="note m0">Ils scannent le QR code ou ouvrent le lien, sans compte.</p>
           <div id="qr" class="qr"></div>
           <button id="bigqr" class="pri">Afficher le QR code en grand</button>
+          <a class="btn ghostbtn" href="#tv">📺 Ouvrir l’écran géant (télé ou ordinateur)</a>
           <div class="row2"><input id="url" readonly aria-label="Lien du site"><button id="cpurl" class="ghost" style="flex:0 1 auto">Copier le lien</button></div>
         </div>
       </div>
@@ -312,6 +345,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
       <button class="pri" id="xls" style="flex:0 1 auto">Télécharger l'Excel</button>
       <button class="ghost" id="copy" style="flex:0 1 auto">Partager</button>
       <button class="ghost" id="show" style="flex:0 1 auto">Annoncer les résultats</button>
+      <button class="ghost" id="podimg" style="flex:0 1 auto">Image du podium</button>
     </div>
     <div id="reccats"></div>
     <div id="recout"></div>
@@ -322,6 +356,15 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
     <div class="cats" id="arcats"></div>
     <input id="arq" type="hidden">
     <div id="arout"></div>
+  </section>
+
+  <section id="v-carnet" hidden>
+    <div id="carout"></div>
+  </section>
+
+  <section id="v-tv" hidden>
+    <div id="tvout"></div>
+    <div class="tvbar"><button id="tvfs">Plein écran</button><a href="#gerer" id="tvquit">Quitter l’écran géant</a></div>
   </section>
 
 </main>
@@ -413,7 +456,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const fdate=d=>{if(!d)return'';const[y,m,j]=d.split('-');return j?`${j}/${m}/${y}`:d};
 
 let db=null,auth=null,admin=false,canWrite=true;
-const S={any:false,soirees:[],produits:[],notes:[],parts:[],pers:[],config:{},ready:0,all:[],byId:new Map()};
+const S={past:new Map(),any:false,soirees:[],produits:[],notes:[],parts:[],pers:[],config:{},ready:0,all:[],byId:new Map()};
 const NSUB=6;
 let me=ls.get('fromagerie.me');
 let cat=ls.get('fromagerie.cat')||'fromage';
@@ -424,7 +467,14 @@ const skey=s=>s.date||('0000-00-'+String(s.seq||0).padStart(2,'0'));
 const bydate=()=>[...S.soirees].sort((a,b)=>skey(b).localeCompare(skey(a)));
 const label=s=>s.date?fdate(s.date):s.name;
 function rebuild(){const m=new Map();for(const p of S.produits)if(p.hist&&typeof p.hist==='object')for(const [who,v] of Object.entries(p.hist))if(typeof v==='number'){const id=nid(p.sid,p.id,who);m.set(id,{id,sid:p.sid,pid:p.id,person:who,note:v})}
-  for(const n of S.notes){if(typeof n.note==='number')m.set(n.id,n);else m.delete(n.id)}S.byId=m;S.all=[...m.values()]}
+  for(const n of S.notes){if(typeof n.note==='number')m.set(n.id,n);else m.delete(n.id)}S.byId=m;S.all=[...m.values()];
+  /* index des produits déjà goûtés, par nom */
+  const by=new Map();for(const n of S.all){let a=by.get(n.pid);if(!a)by.set(n.pid,a=[]);a.push(n.note)}
+  const past=new Map();for(const p of S.produits){const v=by.get(p.id);if(!v||!p.name)continue;const k=pkey(p.name);let a=past.get(k);if(!a)past.set(k,a=[]);a.push({sid:p.sid,pid:p.id,name:p.name,avg:avg(v),n:v.length})}
+  S.past=past}
+const pkey=n=>slug(String(n).replace(/\s*\(bis\)\s*$/i,''));
+const pastOf=p=>(S.past.get(pkey(p.name))||[]).filter(x=>x.sid!==p.sid&&soir(x.sid)&&!hidden(x.sid)).sort((a,b)=>skey(soir(b.sid)).localeCompare(skey(soir(a.sid))));
+const pastTxt=arr=>arr.slice(0,3).map(x=>`${label(soir(x.sid))} (${fmt(x.avg)})`).join(', ');
 const soir=id=>S.soirees.find(s=>s.id===id);
 const prods=(sid,c)=>S.produits.filter(p=>p.sid===sid&&(!c||p.cat===c)).sort((a,b)=>(a.order||0)-(b.order||0));
 const notesOf=sid=>S.all.filter(n=>n.sid===sid);
@@ -443,11 +493,11 @@ function status(t,err){const el=$('#status');if(!t){el.hidden=true;return}el.hid
 function werr(e){if(e&&(e.code==='permission-denied'||e.code==='invalid_argument')){status("La note a été refusée. Recharge la page et réessaie.",true)}else if(e&&e.code==='quota_exceeded'){status('La base de données est pleine.',true)}else status("La note n'a pas pu être enregistrée. Réessaie.",true)}
 
 /* ---------- routing ---------- */
-const VIEWS=['noter','gerer','recap','archives'];
+const VIEWS=['noter','gerer','recap','archives','carnet','tv'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='noter';if(!admin&&v==='gerer')v='noter';
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  keepAwake(v==='gerer');render()}
+  document.body.classList.toggle('tvmode',v==='tv');keepAwake(v==='gerer'||v==='tv');scrollTo(0,0);render()}
 addEventListener('hashchange',route);
 function setAdmin(v){admin=v;for(const a of document.querySelectorAll('[data-adm]'))a.hidden=!v;route()}
 
@@ -458,7 +508,7 @@ function render(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='gerer'&&!admin))v='noter';
   if(!S.any)return;
   logoCount(sid,s);
-  if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='gerer')renderAdmin();else renderRate();
+  if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='carnet')renderCarnet();else if(v==='tv')renderTV();else if(v==='gerer')renderAdmin();else renderRate();
   if($('#sheet').classList.contains('on')&&sheetCtx)drawPad();
   checkAll(sid,s);checkPing(sid,s);
 }
@@ -497,7 +547,7 @@ function renderRate(){
   else if(cur){const mine=myNote(sid,cur.id,me),ok=verdictOK(sid,s,cur),v=ok?verdict(sid,cur):null,wait=partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null&&!excused(sid,pp,cur));
     h=`<div class="focus done"><small>${v?'Le verdict':'C\'est noté'}</small><div class="ttl">${pth(cur,1)}<div><h3>${esc(cur.name)}</h3></div>${v?'':`<span class="score" aria-label="Ta note">${fmt(mine)}</span>`}</div>`+
       (v?verdictHTML(v,mine):hidden(sid)?`<p>Mode suspense : les moyennes seront dévoilées à la fin.</p>`:`<p>Le verdict tombe quand tout le monde aura noté${wait.length?` (on attend ${wait.length>3?wait.length+' personnes':wait.map(esc).join(', ')})`:''}.</p>`)+
-      `<button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
+      (pastOf(cur).length?`<p class="vline">↺ Déjà goûté : ${esc(pastTxt(pastOf(cur)))}.</p>`:'')+`<button class="ghost" data-p="${esc(cur.id)}">Modifier ma note</button></div>`;
     const vk=sid+cur.id;if(v&&lastVerdict!==undefined&&lastVerdict!==vk)buzz(40);if(v)lastVerdict=vk}
   else h=`<div class="focus done"><h3>Tout est noté</h3><p>Attends le prochain produit, ou touche une note ci-dessous pour la changer.</p></div>`;
   $('#focus').innerHTML=h;if(lastVerdict===undefined)lastVerdict=null;
@@ -521,13 +571,77 @@ function recapText(sid){const s=soir(sid);let t=`🧀 ${s.name}${s.date?' – '+
     t+=`\n${l}\n`+st.rank.map(p=>`${p.rk}. ${p.name} – ${fmt(p.avg)}${p.tie?' (ex æquo)':''}`).join('\n')+'\n';
     if(st.jg.length>1)t+=`Plus exigeant : ${st.jg[0].name} (${fmt(st.jg[0].avg)}) · Plus généreux : ${st.jg.at(-1).name} (${fmt(st.jg.at(-1).avg)})\n`}
   return t}
+/* ---------- mon carnet ---------- */
+let crcat='fromage';
+function renderCarnet(){const o=$('#carout');
+  if(!me){o.innerHTML='<div class="card"><h3 class="m0">Mon carnet</h3><p class="note m0">Choisis d’abord ton prénom dans Noter.</p><a class="btn" href="#noter">Choisir mon prénom</a></div>';return}
+  const k=slug(me),byP=new Map(S.produits.map(p=>[p.id,p]));
+  const rows=S.all.filter(n=>slug(n.person)===k&&!hidden(n.sid)&&soir(n.sid)).map(n=>{const p=byP.get(n.pid);if(!p)return null;const vs=notesOf(n.sid).filter(x=>x.pid===n.pid).map(x=>x.note);return{p,so:soir(n.sid),note:n.note,tab:avg(vs),nt:vs.length}}).filter(Boolean);
+  const cats=CATS.filter(([c])=>rows.some(r=>r.p.cat===c));if(cats.length&&!cats.some(([c])=>c===crcat))crcat=cats[0][0];
+  const R=rows.filter(r=>r.p.cat===crcat),ss=new Set(R.map(r=>r.so.id)),my=avg(R.map(r=>r.note)),tb=avg(R.map(r=>r.tab)),d=my!=null&&tb!=null?my-tb:null;
+  const line=r=>`<div class="item">${pth(r.p)}<span class="nm">${esc(r.p.name)}<small>${esc(label(r.so))}${r.nt>1?` · tablée ${fmt(r.tab)}`:''}</small></span><span class="chip set${heat(r.note)}">${fmt(r.note)}</span></div>`;
+  const top=[...R].sort((a,b)=>b.note-a.note||b.tab-a.tab).slice(0,10),low=[...R].sort((a,b)=>a.note-b.note||a.tab-b.tab).slice(0,5),dis=R.filter(r=>r.nt>=3).sort((a,b)=>Math.abs(b.note-b.tab)-Math.abs(a.note-a.tab)).slice(0,5);
+  let h=`<div class="cartop">${av(me)}<div><h2 class="m0">Le carnet de ${esc(me)}</h2><p class="note m0">${rows.length} note${rows.length>1?'s':''} sur ${new Set(rows.map(r=>r.so.id)).size} soirée${new Set(rows.map(r=>r.so.id)).size>1?'s':''}</p></div></div>`;
+  if(!rows.length){o.innerHTML=h+'<div class="msg">Pas encore de notes. Elles apparaîtront ici dès ta première dégustation.</div>';return}
+  h+=cats.length>1?`<div class="cats">${cats.map(([c,l])=>`<button data-crc="${c}" aria-pressed="${c===crcat}">${l}</button>`).join('')}</div>`:'';
+  h+=`<div class="figs"><div class="fig acc"><span>Ma moyenne</span><b>${fmt(my)}</b><span>${R.length} produits · ${ss.size} soirée${ss.size>1?'s':''}</span></div><div class="fig"><span>Par rapport à la tablée</span><b>${d==null?'–':(d>0?'+':'')+fmt(d)}</b><span>${d==null?'':Math.abs(d)<.15?'pile dans la moyenne':d>0?'plutôt généreux':'plutôt exigeant'}</span></div></div>`;
+  h+=`<h3>Mon top ${Math.min(10,top.length)}</h3><div class="cl">${top.map(line).join('')}</div>`;
+  if(R.length>5)h+=`<h3>Mes moins aimés</h3><div class="cl">${low.map(line).join('')}</div>`;
+  if(dis.length)h+=`<h3>Mes plus gros désaccords avec la tablée</h3><div class="cl">${dis.map(r=>`<div class="item">${pth(r.p)}<span class="nm">${esc(r.p.name)}<small>${esc(label(r.so))} · tu as mis ${fmt(r.note)}, la tablée ${fmt(r.tab)}</small></span><span class="chip">${r.note>r.tab?'+':''}${fmt(r.note-r.tab)}</span></div>`).join('')}</div>`;
+  const bys=bydate().filter(so=>ss.has(so.id));
+  h+=`<h3>Soirée par soirée</h3>${bys.map(so=>{const L=R.filter(r=>r.so.id===so.id).sort((a,b)=>b.note-a.note);return `<details class="more"><summary>${esc(so.name)}${so.date?' · '+fdate(so.date):''} · ${L.length} note${L.length>1?'s':''} · moyenne ${fmt(avg(L.map(r=>r.note)))}</summary><div class="cl">${L.map(line).join('')}</div></details>`}).join('')}`;
+  o.innerHTML=h}
+
+/* ---------- écran géant ---------- */
+function renderTV(){const o=$('#tvout'),sid=curSid(),s=soir(sid);drawQR();
+  const qr=`<div class="tvqr">${$('#qr').innerHTML.trim()||'<img src="qr.png" alt="">'}<p>Scanne pour noter</p></div>`;
+  if(!s){o.innerHTML=`<div class="tvgrid"><div><div class="tvtop"><h1>La Fromagerie</h1></div><p class="tvbig">La soirée va bientôt commencer…</p></div><div class="tvside">${qr}</div></div>`;return}
+  const pub=!(s.suspense&&!s.closed),list=prods(sid),cur=list.find(p=>p.id===s.current),ppl=partsOf(sid);
+  let main='';
+  if(s.closed)main=`<div class="tvcur"><small>Les notes sont fermées</small><p class="tvbig">Place aux résultats !</p></div>`;
+  else if(!cur)main=`<div class="tvcur"><small>Bientôt</small><p class="tvbig">Le premier produit arrive…</p><p class="tvcnt">${ppl.length} dégustateur${ppl.length>1?'s':''} connecté${ppl.length>1?'s':''}</p></div>`;
+  else{const done=ppl.filter(pp=>myNote(sid,cur.id,pp)!=null),need=ppl.filter(pp=>!excused(sid,pp,cur)),all=everyoneRated(sid,cur),v=all&&pub?verdict(sid,cur):null,pa=pastOf(cur);
+    main=`<div class="tvcur"><small>On goûte maintenant</small><div class="tvprod">${okPh(cur.photo)?`<img src="${cur.photo}" alt="">`:''}<div><h2>${esc(cur.name)}</h2><p>${cur.cat==='charcuterie'?'Charcuterie':'Fromage'}${cur.by?' · apporté par '+esc(cur.by):''}${pa.length&&v?' · déjà goûté : '+esc(pastTxt(pa)):''}</p></div></div>`+
+      `<p class="tvcnt">${done.length} sur ${need.length} ont noté${all?' : tout le monde a noté !':''}</p><div class="tvppl">${ppl.map(pp=>{const ok=myNote(sid,cur.id,pp)!=null,ex=excused(sid,pp,cur);return `<span class="${ok?'ok':ex?'veg':''}">${av(pp)}${esc(pp)}${ok?' ✓':ex?' 🌱':''}</span>`}).join('')}</div>`+
+      (v?`<div class="tvver"><b>${fmt(v.avg)}</b><p>Le verdict de la tablée<br>Plus haut : ${esc(v.hi.person)} (${fmt(v.hi.note)}) · plus bas : ${esc(v.lo.person)} (${fmt(v.lo.note)})<br>Le plus proche : ${esc(v.close.person)}</p></div>`:all&&!pub?`<p class="tvbig tvsus">Mode suspense : verdict à la fin 🤫</p>`:'')+`</div>`}
+  let side=qr;
+  if(pub){for(const[k,l]of CATS){const r=stats(sid,k).rank.slice(0,5);if(r.length)side+=`<div class="tvrank"><h3>${l} : classement ${s.closed?'final':'provisoire'}</h3>${r.map(p=>`<div><span>${medal(p.rk)||p.rk+'.'} ${esc(p.name)}</span><b>${fmt(p.avg)}</b></div>`).join('')}</div>`}}
+  else side+=`<div class="tvrank"><h3>Classement</h3><p class="tvcnt" style="font-weight:600">Suspense jusqu’à la fin des notes…</p></div>`;
+  o.innerHTML=`<div class="tvtop"><h1>La Fromagerie</h1><span>${esc(s.name)}${s.date?' · '+fdate(s.date):''} · ${logoN||0} produit${logoN>1?'s':''} goûté${logoN>1?'s':''}</span></div><div class="tvgrid"><div>${main}</div><div class="tvside">${side}</div></div>`}
+
+/* ---------- image du podium ---------- */
+async function podiumImage(sid,cat){const so=soir(sid),st=stats(sid,cat),r=st.rank;if(!so||!r.length)return null;
+  try{await Promise.all(['800 80px Rubik','700 40px Rubik','600 30px Inter','500 30px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const ink='#2a1d0b',red='#d6322b',cream='#fff3c9';if(!x.roundRect)x.roundRect=function(a,b,c,d){this.rect(a,b,c,d)};
+  x.fillStyle='#f6c431';x.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){x.beginPath();x.fillStyle='rgba(231,169,28,.35)';x.arc((i*397)%W,(i*263)%H,18+(i*7)%40,0,7);x.fill()}
+  x.fillStyle=ink;x.textAlign='center';x.font='800 92px Rubik, sans-serif';x.fillText('La Fromagerie',W/2,150);
+  x.font='600 36px Inter, sans-serif';x.fillText(`${so.name}${so.date?' · '+fdate(so.date):''} · ${cat==='charcuterie'?'Charcuteries':'Fromages'}`,W/2,210);
+  const wrap=(t,maxW,font,lh,y0,maxL)=>{x.font=font;const w=t.split(/\s+/);let L=[],cur='';for(const word of w){const tt=cur?cur+' '+word:word;if(x.measureText(tt).width>maxW&&cur){L.push(cur);cur=word}else cur=tt}if(cur)L.push(cur);if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/.{0,2}$/,'…')}L.forEach((l,i)=>x.fillText(l,cx,y0+i*lh));return L.length};
+  let cx=0;const base=1080,cols=[[0,W*.5,600],[1,W*.18,500],[2,W*.82,420]];
+  const load=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+  for(const[i,X,h]of cols){const p=r[i];if(!p)continue;const bw=300,top=base-h;cx=X;
+    x.fillStyle=cream;x.strokeStyle=ink;x.lineWidth=8;x.beginPath();x.roundRect(X-bw/2,top,bw,h+40,[28,28,0,0]);x.fill();x.stroke();
+    const mc=['#e2b007','#b8b8b8','#c47a3a'][Math.min(p.rk,3)-1]||'#999';x.beginPath();x.fillStyle=mc;x.arc(X,top,46,0,7);x.fill();x.lineWidth=6;x.stroke();
+    x.fillStyle=ink;x.font='800 46px Rubik, sans-serif';x.fillText(String(p.rk),X,top+16);
+    let y=top+90;if(okPh(p.photo)){const im=await load(p.photo);if(im){x.save();x.beginPath();x.arc(X,y+60,62,0,7);x.clip();x.drawImage(im,X-62,y-2,124,124);x.restore();x.beginPath();x.arc(X,y+60,62,0,7);x.lineWidth=5;x.stroke();y+=145}}
+    x.fillStyle=red;x.font='800 76px Rubik, sans-serif';x.fillText(fmt(p.avg),X,y+60);
+    x.fillStyle=ink;const n=wrap(p.name,bw-36,'700 34px Rubik, sans-serif',40,y+115,i===0?4:3);
+    if(p.by){x.font='500 24px Inter, sans-serif';x.fillText('apporté par '+p.by,X,y+115+n*40+4)}}
+  x.fillStyle=ink;x.textAlign='center';x.font='600 30px Inter, sans-serif';let y=1185;const jg=st.jg;
+  if(jg.length>1){x.fillText(`Le plus exigeant : ${jg[0].name} (${fmt(jg[0].avg)})  ·  Le plus généreux : ${jg.at(-1).name} (${fmt(jg.at(-1).avg)})`,W/2,y);y+=48}
+  const ns=notesOf(sid),tp=twinPairs(ns,Math.max(3,Math.ceil(new Set(ns.map(n=>n.pid)).size/2)));if(tp.length){x.fillText(`Jumeaux de goût : ${tp[0].a} et ${tp[0].b}`,W/2,y);y+=48}
+  x.font='500 24px Inter, sans-serif';x.globalAlpha=.75;x.fillText(siteUrl().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H-40);x.globalAlpha=1;
+  return new Promise(res=>c.toBlob(res,'image/png'))}
+
 function renderRecap(){
   const sorted=bydate();
   if(!recSid||!soir(recSid))recSid=curSid()||(sorted[0]&&sorted[0].id);
   const sel=$('#recsel'),opts=sorted.map(s=>`<option value="${esc(s.id)}"${s.id===recSid?' selected':''}>${esc(s.name)}${s.date?' · '+fdate(s.date):''}</option>`).join('');
   if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts}
   const sid=recSid;if(!sid){$('#recout').innerHTML='<div class="msg">Pas encore de soirée.</div>';return}
-  for(const b of['#xls','#copy','#show'])$(b).hidden=hidden(sid);
+  for(const b of['#xls','#copy','#show','#podimg'])$(b).hidden=hidden(sid);
   if(hidden(sid)){$('#reccats').innerHTML='';$('#recout').innerHTML='<div class="card"><h3 class="m0">Suspense…</h3><p class="note m0">Le classement sera dévoilé quand le gérant fermera les notes. En attendant, continue de noter !</p><a class="btn" href="#noter">Noter</a></div>';return}
   let h='',any=false;
   const avail=CATS.filter(([k])=>stats(sid,k).rank.length).map(([k])=>k);
@@ -541,7 +655,7 @@ function renderRecap(){
       (jg.length>1?`<div class="fig">${av(jg[0].name)}<span>Le plus exigeant</span><b>${esc(jg[0].name)}</b><span>moyenne ${fmt(jg[0].avg)}</span></div><div class="fig">${av(jg.at(-1).name)}<span>Le plus généreux</span><b>${esc(jg.at(-1).name)}</b><span>moyenne ${fmt(jg.at(-1).avg)}</span></div>`:'')+
       (cliv&&cliv.n>1&&r.length>2?`<div class="fig"><span>Le plus clivant</span><b>${esc(cliv.name)}</b><span>de ${fmt(Math.min(...cliv.vals))} à ${fmt(Math.max(...cliv.vals))}</span></div>`:'')+
       `<div class="fig"><span>Moyenne générale</span><b>${fmt(avg(st.items.flatMap(p=>p.vals)))}</b><span>${st.items.length} produits</span></div></div>`;
-    h+=`<h3>Classement</h3><div class="bars">${r.map((p,i)=>`<div class="bar${i>=r.length-Math.min(3,Math.floor(r.length/3))&&r.length>3?' bad':''}"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${pth(p)}${p.rk}. ${esc(p.name)}${p.tie?' (ex æquo)':''}${p.by?' · '+esc(p.by):''}</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
+    h+=`<h3>Classement</h3><div class="bars">${r.map((p,i)=>`<div class="bar${i>=r.length-Math.min(3,Math.floor(r.length/3))&&r.length>3?' bad':''}"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${pth(p)}${p.rk}. ${esc(p.name)}${p.tie?' (ex æquo)':''}${pastOf(p).length?` <small>(avant : ${fmt(pastOf(p)[0].avg)})</small>`:''}${p.by?' · '+esc(p.by):''}</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
     h+=`<h3>Moyenne de chaque dégustateur</h3><div class="bars">${[...ppl].reverse().map(p=>`<div class="bar"><div class="tr"><div class="fl" style="width:${p.avg*10}%"></div><span>${av(p.name)}${esc(p.name)} · ${p.vals.length} notes</span></div><b>${fmt(p.avg)}</b></div>`).join('')}</div>`;
     const names=[...ppl].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
     h+=`<details class="more"><summary>Voir toutes les notes</summary><div class="scroll"><table><thead><tr><th>Produit</th>${names.map(p=>`<th class="n">${esc(p.name)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>${r.map(p=>{const mx=Math.max(...p.vals),mn=Math.min(...p.vals);return `<tr><td>${esc(p.name)}</td>${names.map(pp=>{const n=myNote(sid,p.id,pp.name);return `<td class="n ${n!=null&&p.n>2&&n===mx&&mx!==mn?'hi':''}${n!=null&&p.n>2&&n===mn&&mx!==mn?'lo':''}">${n!=null?fmt(n):''}</td>`}).join('')}<td class="n"><b>${fmt(p.avg)}</b></td></tr>`}).join('')}</tbody></table></div><p class="note">En vert la note la plus haute, en rouge la plus basse de chaque produit.</p></details>`;
@@ -625,7 +739,7 @@ function renderAdmin(){
   if(s)for(const[k,l]of CATS){const list=prods(sid,k);if(!list.length)continue;
     h+=`<h3>${l}</h3><div class="scroll"><table class="grid"><thead><tr><th>Produit</th>${ppl.map(p=>`<th class="n">${esc(p)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>`+
     list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);const ex=excused(sid,pp,p);return `<td class="n cell${n==null&&pas.has(p.id)&&!ex?' lo':heat(n)}" data-cell="${esc(p.id)}" data-who="${esc(pp)}"${ex?' title="Végétarien"':''}>${n!=null?fmt(n):ex?'🌱':pas.has(p.id)?'manque':'·'}</td>`}).join('');
-      return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}</b><span class="adm"><button class="ghost" data-cam="${esc(p.id)}">📷 ${p.photo?'Changer la photo':'Photo'}</button>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
+      return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}${pastOf(p).length?`<span class="deja">↺ déjà goûté : ${esc(pastTxt(pastOf(p)))}</span>`:''}</b><span class="adm"><button class="ghost" data-cam="${esc(p.id)}">📷 ${p.photo?'Changer la photo':'Photo'}</button>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
   $('#liveout').innerHTML=s?(h?(ppl.length?'':'<p class="note">Personne n’a encore choisi son nom.</p>')+h+'<p class="note">Touche une case pour noter à la place de quelqu’un.</p>':'<p class="note">Les produits ajoutés apparaîtront ici.</p>'):'';
   const mm=s?ppl.map(pp=>[pp,missing(sid,pp)]).filter(x=>x[1].length):[];
   $('#missout').innerHTML=mm.length?`<div class="msg err"><b>Notes manquantes</b>${mm.map(([pp,l])=>`<div style="font-size:14px"><b>${esc(pp)}</b> : ${l.map(x=>esc(x.name)).join(', ')}</div>`).join('')}</div>`:'';
@@ -723,6 +837,7 @@ document.addEventListener('click',async e=>{
   if(d.veg!==undefined){await setVeg(me,d.veg==='1');return}
   if(d.cam){camOpen(d.cam);return}
   if(d.zoom){const p=S.produits.find(x=>x.id===d.zoom);if(p&&okPh(p.photo)){openBig(`<img class="pbig" src="${p.photo}" alt=""><h2>${esc(p.name)}</h2><p class="hint">Touche pour fermer</p>`);bigZoom=true}return}
+  if(d.crc){crcat=d.crc;render();return}
   if(d.rc){reccat=d.rc;render();return}
   if(d.ac){arcat=d.ac;render();return}
   if(d.p){openSheet(d.p,me);return}
@@ -782,12 +897,16 @@ document.addEventListener('change',async e=>{const ds=e.target.dataset||{},f=e.t
   if(e.target.id==='camfile'&&f){const t=camTarget;camClose();try{await usePhoto(t,await toPhoto(f,320,.72,2))}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
   const n=ds.photo;if(n==null||!f)return;
   try{const ph=await toPhoto(e.target.files[0]);const p=pers(n);await adminSet('personnes/'+slug(n),{name:p?p.name:n,photo:ph})}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value=''});
+function dejaHint(){const v=$('#pname').value.trim(),el=$('#pdeja');if(v.length<3){el.hidden=true;return}const k=pkey(v),sid=curSid();
+  const ex=(S.past.get(k)||[]).filter(x=>x.sid!==sid&&soir(x.sid));const sim=ex.length?[]:[...S.past.entries()].filter(([kk])=>kk!==k&&k.length>=4&&(kk.includes(k)||k.includes(kk))).flatMap(([,a])=>a).filter(x=>x.sid!==sid&&soir(x.sid)).slice(0,3);
+  if(ex.length){el.textContent=`↺ Déjà goûté : ${pastTxt(ex)}`;el.hidden=false}else if(sim.length){el.textContent=`Semblable : ${sim.map(x=>`${x.name}, ${label(soir(x.sid))} (${fmt(x.avg)})`).join(' · ')}`;el.hidden=false}else el.hidden=true}
+$('#pname').addEventListener('input',dejaHint);
 $('#pnoph').onclick=()=>{pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true};
 $('#recsel').onchange=e=>{recSid=e.target.value;reccat=null;render()};
 $('#copy').onclick=async()=>{if(!recSid||hidden(recSid))return;const t=recapText(recSid);try{if(navigator.share){await navigator.share({title:'La Fromagerie',text:t});return}await navigator.clipboard.writeText(t);$('#copy').textContent='Copié !'}catch(e){if(e&&e.name==='AbortError')return;$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Partager',2000)};
 $('#fprod').onsubmit=async e=>{e.preventDefault();const sid=curSid();const name=$('#pname').value.trim();if(!sid||!name)return;
   const c=document.querySelector('input[name=pcat]:checked').value;const id=sid+'__'+Date.now().toString(36);
-  await adminSet('produits/'+id,{sid,name,cat:c,by:$('#pby').value.trim()||null,order:Date.now(),...(pphoto?{photo:pphoto}:{})});$('#pname').value='';$('#pby').value='';pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true;$('#pname').focus()};
+  await adminSet('produits/'+id,{sid,name,cat:c,by:$('#pby').value.trim()||null,order:Date.now(),...(pphoto?{photo:pphoto}:{})});$('#pname').value='';$('#pby').value='';$('#pdeja').hidden=true;pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true;$('#pname').focus()};
 $('#fsoir').onsubmit=async e=>{e.preventDefault();const name=$('#sname').value.trim(),date=$('#sdate').value;if(!name)return;let id=(date||'s')+'-'+slug(name).slice(0,30);if(soir(id))id+='-'+Date.now().toString(36).slice(-4);
   await adminSet('soirees/'+id,{name,date,closed:false,current:null,vus:[],suspense:$('#ssusp').checked,at:new Date().toISOString()});await adminSet('config/app',{...S.config,current:id});$('#sname').value='';$('#ssusp').checked=false;$('#dnew').open=false};
 $('#cursel').onchange=async e=>{await adminSet('config/app',{...S.config,current:e.target.value})};
@@ -820,9 +939,9 @@ $('#admtog').onclick=async()=>{if(!auth){status("Firebase n'est pas encore charg
 const siteUrl=()=>location.href.split('#')[0];
 function openBig(h){$('#bigin').innerHTML=h;$('#big').classList.add('on');keepAwake(true)}
 let bigZoom=false;
-function closeBig(){bigZoom=false;$('#big').classList.remove('on');showSt=null;keepAwake(location.hash.slice(1)==='gerer')}
+function closeBig(){bigZoom=false;$('#big').classList.remove('on');showSt=null;keepAwake(['gerer','tv'].includes(location.hash.slice(1)))}
 async function keepAwake(on){try{if(on&&!wake&&navigator.wakeLock&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake(location.hash.slice(1)==='gerer'||$('#big').classList.contains('on'))});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake(['gerer','tv'].includes(location.hash.slice(1))||$('#big').classList.contains('on'))});
 $('#bigx').onclick=closeBig;
 $('#bigqr').onclick=()=>{drawQR();openBig(`<h2>Scanne pour noter</h2><div class="qr">${$('#qr').innerHTML.trim()||'<img src="qr.png" alt="QR code du site">'}</div><p>${esc(siteUrl().replace(/^https?:\/\//,''))}</p>`)};
 let showSt=null;
@@ -830,7 +949,7 @@ function showSteps(sid){const steps=[];for(const[k,l]of CATS){const st=stats(sid
     steps.push({h:l,t:'Place aux résultats',b:''});
     if(r.length>3)steps.push({ph:okPh(r.at(-1).photo)?r.at(-1).photo:null,h:l+' · le moins bon',t:r.at(-1).name,b:fmt(r.at(-1).avg)+' / 10'});
     if(pp.length>1)steps.push({h:'Le plus exigeant',t:pp[0].name,b:'moyenne '+fmt(pp[0].avg),a:pp[0].name},{h:'Le plus généreux',t:pp.at(-1).name,b:'moyenne '+fmt(pp.at(-1).avg),a:pp.at(-1).name});
-    [2,1,0].forEach(i=>{const x=r[i];if(!x)return;const win=x.rk===1;const lab=x.rk===1&&!x.tie?'Le grand gagnant':(x.rk===1?'1re':x.rk+'e')+' place'+(x.tie?' ex æquo':'');steps.push({win,ph:okPh(r[i].photo)?r[i].photo:null,h:l+' · '+lab,t:r[i].name,b:fmt(r[i].avg)+' / 10'+(r[i].by?' · apporté par '+r[i].by:'')})})}
+    [2,1,0].forEach(i=>{const x=r[i];if(!x)return;const win=x.rk===1;const lab=x.rk===1&&!x.tie?'Le grand gagnant':(x.rk===1?'1re':x.rk+'e')+' place'+(x.tie?' ex æquo':'');steps.push({win,ph:okPh(r[i].photo)?r[i].photo:null,h:l+' · '+lab,t:r[i].name,b:fmt(r[i].avg)+' / 10'+(r[i].by?' · apporté par '+r[i].by:''),d:pastOf(r[i]).length?`Déjà goûté : ${pastTxt(pastOf(r[i]))}`:''})})}
   const ns=notesOf(sid),tp=twinPairs(ns,Math.max(3,Math.ceil(new Set(ns.map(n=>n.pid)).size/2)));
   if(tp.length&&steps.length)steps.splice(1,0,{h:'Les jumeaux de goût de la soirée',t:`${tp[0].a} et ${tp[0].b}`,b:pts(tp[0].d)+' d’écart en moyenne',a:tp[0].a,a2:tp[0].b});
   return steps}
@@ -839,7 +958,13 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   const P=Array.from({length:170},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.42,vx:(Math.random()-.5)*W*.022,vy:-(Math.random()*.028+.008)*H,s:(4+Math.random()*6)*r,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.35}));
   let t=0;(function f(){x.clearRect(0,0,W,H);for(const p of P){p.vy+=H*.00085;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s,-p.s/2,p.s*2,p.s);x.restore()}if(++t<210)requestAnimationFrame(f);else c.remove()})()}
 function drawShow(){const st=showSt;if(!st)return;const x=st.steps[st.i];if(x.win)setTimeout(confetti,150);
-  $('#bigin').innerHTML=`<p>${esc(x.h)}</p>${x.ph?`<img class="pbig" src="${x.ph}" alt="">`:''}${x.a?`<div class="duo">${av(x.a,120)}${x.a2?av(x.a2,120):''}</div>`:''}<div class="step">${esc(x.t)}</div>${x.b?`<div class="sc">${esc(x.b)}</div>`:''}<p class="hint">${st.i<st.steps.length-1?'Touche l’écran pour la suite':'Fin, bravo à tous !'}</p>`}
+  $('#bigin').innerHTML=`<p>${esc(x.h)}</p>${x.ph?`<img class="pbig" src="${x.ph}" alt="">`:''}${x.a?`<div class="duo">${av(x.a,120)}${x.a2?av(x.a2,120):''}</div>`:''}<div class="step">${esc(x.t)}</div>${x.b?`<div class="sc">${esc(x.b)}</div>`:''}${x.d?`<p>↺ ${esc(x.d)}</p>`:''}<p class="hint">${st.i<st.steps.length-1?'Touche l’écran pour la suite':'Fin, bravo à tous !'}</p>`}
+$('#podimg').onclick=async()=>{if(!recSid||hidden(recSid))return;const b=$('#podimg');b.disabled=true;b.textContent='Création…';
+  try{const so=soir(recSid),blob=await podiumImage(recSid,reccat||'fromage');if(!blob)throw 0;const name=`Podium ${so.date?fdate(so.date).replace(/\//g,'-'):so.name}.png`,file=new File([blob],name,{type:'image/png'});
+    let shared=false;if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'La Fromagerie'});shared=true}catch(e){if(e&&e.name==='AbortError')shared=true}}
+    if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}}
+  catch(e){status("L'image n'a pas pu être créée.",true)}finally{b.disabled=false;b.textContent='Image du podium'}};
+$('#tvfs').onclick=()=>{const d=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
 $('#show').onclick=()=>{if(!recSid||hidden(recSid))return;const steps=showSteps(recSid);if(!steps.length)return;showSt={steps,i:0};openBig('');drawShow()};
 $('#big').addEventListener('click',e=>{if(bigZoom&&e.target.id!=='bigx'){closeBig();return}if(!showSt||e.target.id==='bigx')return;if(showSt.i<showSt.steps.length-1){showSt.i++;drawShow()}else closeBig()});
 $('#cpurl').onclick=async()=>{try{await navigator.clipboard.writeText(siteUrl());$('#cpurl').textContent='Copié !'}catch(e){$('#url').select()}setTimeout(()=>$('#cpurl').textContent='Copier le lien',2000)};
