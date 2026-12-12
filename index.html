@@ -157,6 +157,20 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .late button .av{--s:30px;border-width:1px}.late button.done{opacity:.55}
 .toast.ping{background:var(--red);color:#fff;font-size:17px}
 #big .pbig{width:min(70vw,46vh);aspect-ratio:1;object-fit:cover;border-radius:24px;border:4px solid var(--yink)}
+#cam{position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:none;flex-direction:column}
+#cam.on{display:flex}
+.camtop,.cambot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.cambot{padding:16px 20px calc(24px + env(safe-area-inset-bottom));min-height:124px}
+.camtop button,.cambot button:not(#camshot),.camgal{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;min-height:46px;padding:0 18px;font-weight:600;display:inline-flex;align-items:center;cursor:pointer;font-size:16px}
+#cam .cambot #camok{background:var(--y);color:var(--yink)}
+.camframe{flex:1;display:grid;place-items:center;overflow:hidden;min-height:0}
+#camv,#camimg{width:min(100vw,calc(100dvh - 260px));aspect-ratio:1;object-fit:cover;border-radius:6px;background:#111}
+#camv.mirror{transform:scaleX(-1)}
+#camshot{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.35);background-clip:padding-box;flex:none}
+#camshot:active{transform:scale(.92)}
+.camgal input{position:absolute;width:1px;height:1px;opacity:0}
+.cambot .sp{width:96px}
+#camerr{padding:24px;text-align:center;max-width:420px;line-height:1.45}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--red)}
 .tws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:8px 0}
@@ -235,7 +249,7 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
             <label><input type="radio" name="pcat" value="charcuterie"> Charcuterie</label>
           </div>
           <input id="pby" list="dlnames" maxlength="30" autocomplete="off" placeholder="Apporté par (facultatif)" aria-label="Apporté par">
-          <div class="prow"><label class="filebtn">📷 Photo (facultatif)<input type="file" accept="image/*" id="pphoto"></label><img id="pprev" alt="" hidden><button type="button" class="ghost" id="pnoph" hidden>Retirer</button></div>
+          <div class="prow"><button type="button" class="filebtn" data-cam="new">📷 Photo (facultatif)</button><img id="pprev" alt="" hidden><button type="button" class="ghost" id="pnoph" hidden>Retirer</button></div>
           <datalist id="dlnames"></datalist>
           <button class="pri">Ajouter</button>
         </form>
@@ -301,6 +315,11 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
 </main>
 <footer><button id="admtog">Connexion gérant</button></footer>
 
+<div id="cam" role="dialog" aria-modal="true" aria-label="Appareil photo">
+  <div class="camtop"><button id="camx">Annuler</button><button id="camflip" hidden>Retourner</button></div>
+  <div class="camframe"><video id="camv" playsinline muted autoplay></video><img id="camimg" alt="Aperçu de la photo" hidden><p id="camerr" hidden></p></div>
+  <div class="cambot"><label class="camgal" id="camgal">Galerie<input type="file" accept="image/*" id="camfile"></label><button id="camshot" aria-label="Prendre la photo"></button><span class="sp" id="camsp"></span><button id="camre" hidden>Reprendre</button><button id="camok" hidden>Utiliser la photo</button></div>
+</div>
 <div id="big" role="dialog" aria-modal="true"><button class="x" id="bigx">Fermer</button><div id="bigin"></div></div>
 <div id="pill" class="pill" hidden></div>
 <div id="toast" class="toast" hidden role="status"><span id="toastt"></span><button id="toastu">Annuler</button></div>
@@ -585,7 +604,7 @@ function renderAdmin(){
   if(s)for(const[k,l]of CATS){const list=prods(sid,k);if(!list.length)continue;
     h+=`<h3>${l}</h3><div class="scroll"><table class="grid"><thead><tr><th>Produit</th>${ppl.map(p=>`<th class="n">${esc(p)}</th>`).join('')}<th class="n">Moy.</th></tr></thead><tbody>`+
     list.map(p=>{const vals=[];const cells=ppl.map(pp=>{const n=myNote(sid,p.id,pp);if(n!=null)vals.push(n);return `<td class="n cell${n==null&&pas.has(p.id)?' lo':''}" data-cell="${esc(p.id)}" data-who="${esc(pp)}">${n!=null?fmt(n):pas.has(p.id)?'manque':'·'}</td>`}).join('');
-      return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}</b><span class="adm"><label>${p.photo?'Changer la photo':'Photo'}<input type="file" accept="image/*" data-pphoto="${esc(p.id)}"></label>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
+      return `<tr><td><div class="livename">${pth(p,1)}<b>${esc(p.name)}</b><span class="adm"><button class="ghost" data-cam="${esc(p.id)}">📷 ${p.photo?'Changer la photo':'Photo'}</button>${s.current===p.id&&!s.closed?'<span class="note" style="color:var(--red);font-weight:700">En cours</span>':s.closed?'':`<button class="ghost" data-cur="${esc(p.id)}">Lancer</button>`}<button class="ghost" data-ren="${esc(p.id)}">Renommer</button><button class="ghost" data-del="${esc(p.id)}" aria-label="Supprimer ${esc(p.name)}">Supprimer</button></span></div></td>${cells}<td class="n"><b>${fmt(avg(vals))}</b></td></tr>`}).join('')+'</tbody></table></div>'}
   $('#liveout').innerHTML=s?(h?(ppl.length?'':'<p class="note">Personne n’a encore choisi son nom.</p>')+h+'<p class="note">Touche une case pour noter à la place de quelqu’un.</p>':'<p class="note">Les produits ajoutés apparaîtront ici.</p>'):'';
   const mm=s?ppl.map(pp=>[pp,missing(sid,pp)]).filter(x=>x[1].length):[];
   $('#missout').innerHTML=mm.length?`<div class="msg err"><b>Notes manquantes</b>${mm.map(([pp,l])=>`<div style="font-size:14px"><b>${esc(pp)}</b> : ${l.map(x=>esc(x.name)).join(', ')}</div>`).join('')}</div>`:'';
@@ -678,6 +697,7 @@ document.addEventListener('click',async e=>{
     askMe=null;me=d.me;ls.set('fromagerie.me',me);joinSoiree(me);scrollTo(0,0);if(has)toast(`Content de te revoir, ${me} ! Tes notes sont là.`);render();return}
   if(d.ping||d.pingall){const sid=curSid(),s=soir(sid),cur=s&&prods(sid).find(p=>p.id===s.current);if(!cur)return;
     const names=d.ping?[d.ping]:partsOf(sid).filter(pp=>myNote(sid,cur.id,pp)==null);t.disabled=true;await ping(sid,cur,names);return}
+  if(d.cam){camOpen(d.cam);return}
   if(d.zoom){const p=S.produits.find(x=>x.id===d.zoom);if(p&&okPh(p.photo))openBig(`<img class="pbig" src="${p.photo}" alt=""><h2>${esc(p.name)}</h2>`);return}
   if(d.rc){reccat=d.rc;render();return}
   if(d.ac){arcat=d.ac;render();return}
@@ -699,7 +719,7 @@ $('#shclr').onclick=async()=>{const c=sheetCtx;closeSheet();if(c)await saveNote(
 $('#shx').onclick=closeSheet;
 $('#toastu').onclick=()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;if(f)f()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeBig()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeBig();if($('#cam').classList.contains('on'))camClose()}});
 $('#chg').onclick=()=>{me=null;ls.set('fromagerie.me',null);$('#toast').hidden=true;render()};
 $('#newname').onsubmit=e=>{e.preventDefault();const v=$('#nn').value.trim().replace(/\s+/g,' ');if(!v)return;me=v;ls.set('fromagerie.me',me);$('#nn').value='';joinSoiree(me);render()};
 $('#xls').onclick=async()=>{if(!recSid||!soir(recSid)||hidden(recSid))return;const b=$('#xls');const so=soir(recSid);
@@ -711,9 +731,30 @@ async function toPhoto(file,sz=192,q=.82,top=3){const url=URL.createObjectURL(fi
   const c=document.createElement('canvas');c.width=c.height=sz;const m=Math.min(img.naturalWidth,img.naturalHeight);
   c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/top,m,m,0,0,sz,sz);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
 let pphoto=null;
+/* appareil photo intégré : demande l'accès à la caméra du téléphone */
+let camStream=null,camTarget=null,camFacing='environment',camShot=null;
+function camUI(m){const live=m==='live';$('#camv').hidden=!live;$('#camimg').hidden=live;$('#camshot').hidden=!live;$('#camgal').hidden=!live;$('#camsp').hidden=!live;$('#camre').hidden=live;$('#camok').hidden=live;$('#camerr').hidden=true}
+function camErr(t){$('#camerr').textContent=t;$('#camerr').hidden=false;$('#camv').hidden=true;$('#camshot').hidden=true;$('#camflip').hidden=true}
+function camStop(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+async function camStart(){camStop();camUI('live');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return camErr("Ce navigateur ne donne pas accès à l'appareil photo depuis un site. Choisis plutôt une photo dans la galerie.");
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:1280}},audio:false});
+    if(!$('#cam').classList.contains('on'))return camStop();
+    const v=$('#camv');v.srcObject=camStream;v.classList.toggle('mirror',camFacing==='user');await v.play().catch(()=>{});
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');$('#camflip').hidden=devs.length<2}
+  catch(e){camErr(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?"L'accès à l'appareil photo est refusé. Autorise-le dans les réglages du navigateur pour ce site (sur iPhone : Réglages, Safari, Appareil photo), puis réessaie. Tu peux aussi choisir une photo dans la galerie.":"Impossible d'ouvrir l'appareil photo. Choisis plutôt une photo dans la galerie.")}}
+function camOpen(target){camTarget=target;camShot=null;$('#cam').classList.add('on');camStart()}
+function camClose(){camStop();$('#cam').classList.remove('on');camTarget=null;camShot=null}
+async function usePhoto(t,ph){if(!ph||!t)return;if(t==='new'){pphoto=ph;$('#pprev').src=ph;$('#pprev').hidden=false;$('#pnoph').hidden=false}else await adminSet('produits/'+t,{photo:ph},true)}
+$('#camshot').onclick=()=>{const v=$('#camv');if(!v.videoWidth)return;const m=Math.min(v.videoWidth,v.videoHeight),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,320,320);camShot=c.toDataURL('image/jpeg',.72);$('#camimg').src=camShot;camStop();camUI('preview');buzz(20)};
+$('#camre').onclick=()=>{camShot=null;camStart()};
+$('#camok').onclick=async()=>{const ph=camShot,t=camTarget;camClose();await usePhoto(t,ph)};
+$('#camflip').onclick=()=>{camFacing=camFacing==='environment'?'user':'environment';camStart()};
+$('#camx').onclick=camClose;
+document.addEventListener('visibilitychange',()=>{if(!$('#cam').classList.contains('on')||camShot)return;if(document.visibilityState==='hidden')camStop();else camStart()});
 document.addEventListener('change',async e=>{const ds=e.target.dataset||{},f=e.target.files&&e.target.files[0];
-  if(e.target.id==='pphoto'&&f){try{pphoto=await toPhoto(f,320,.72,2);$('#pprev').src=pphoto;$('#pprev').hidden=false;$('#pnoph').hidden=false}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
-  if(ds.pphoto&&f){try{const ph=await toPhoto(f,320,.72,2);await adminSet('produits/'+ds.pphoto,{photo:ph},true)}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
+  if(e.target.id==='camfile'&&f){const t=camTarget;camClose();try{await usePhoto(t,await toPhoto(f,320,.72,2))}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value='';return}
   const n=ds.photo;if(n==null||!f)return;
   try{const ph=await toPhoto(e.target.files[0]);const p=pers(n);await adminSet('personnes/'+slug(n),{name:p?p.name:n,photo:ph})}catch(er){status("Cette image n'a pas pu être lue.",true)}e.target.value=''});
 $('#pnoph').onclick=()=>{pphoto=null;$('#pprev').hidden=true;$('#pnoph').hidden=true};
