@@ -104,7 +104,9 @@ td.cell.lo{font-size:12px}
 #big .step{font:800 clamp(40px,10vw,96px)/1.05 Rubik}#big .sc{font:800 clamp(28px,6vw,56px) Rubik;color:var(--red)}
 #big .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:var(--yink);color:var(--y)}
 #big .hint{font-size:14px;opacity:.75;font-weight:500}
-@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+#logotag{transform-box:fill-box;transform-origin:center}#logotag.bump{animation:bump .6s ease}
+@keyframes bump{40%{transform:scale(1.45) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.flash,#logotag.bump{animation:none}}
 #sheet{position:fixed;inset:0;background:rgba(20,12,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
 #sheet>div{background:var(--y);color:var(--yink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -164,8 +166,8 @@ footer button{background:none;color:var(--mute);font-size:14px;text-decoration:u
       <circle cx="104" cy="70" r="9" fill="#e7a91c"/><circle cx="132" cy="80" r="5" fill="#e7a91c"/>
       <circle cx="60" cy="86" r="3.5" fill="#e7a91c"/><circle cx="96" cy="44" r="5" fill="#f6c431"/>
       <circle cx="120" cy="36" r="3.5" fill="#f6c431"/>
-      <rect x="18" y="12" width="40" height="22" rx="6" fill="#d6322b" stroke="#2a1d0b" stroke-width="3"/>
-      <text x="38" y="28" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="15" fill="#fff">10</text>
+      <g id="logotag"><title id="logot">Produits goûtés ce soir</title><rect x="18" y="12" width="40" height="22" rx="6" fill="#d6322b" stroke="#2a1d0b" stroke-width="3"/>
+      <text id="logon" x="38" y="28" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="15" fill="#fff">0</text></g>
     </svg>
   </div>
   <nav id="nav">
@@ -355,7 +357,7 @@ function render(){
   $('#sub').textContent=s?`${s.name}${s.date?' · '+fdate(s.date):''}${s.closed?' · notes fermées':''}`:'Chacun note, de 0 à 10.';
   let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='gerer'&&!admin))v='noter';
   if(!S.any)return;
-  splitLydia();
+  splitLydia();logoCount(sid,s);
   if(v==='recap')renderRecap();else if(v==='archives')renderArch();else if(v==='gerer')renderAdmin();else renderRate();
   if($('#sheet').classList.contains('on')&&sheetCtx)drawPad();
 }
@@ -463,6 +465,13 @@ function renderArch(){
   $('#artbl').innerHTML=tbl;
 }
 
+/* étiquette du logo : nombre de produits déjà goûtés dans la soirée en cours */
+let logoN=null;
+function logoCount(sid,s){const vus=s&&Array.isArray(s.vus)?s.vus:[],ns=sid?notesOf(sid):[];
+  const n=s?prods(sid).filter(p=>vus.includes(p.id)||p.id===s.current||ns.some(x=>x.pid===p.id)).length:0;
+  const t=s?`${n} produit${n>1?'s':''} goûté${n>1?'s':''} ce soir`:'Aucune soirée en cours';if($('#logot').textContent!==t)$('#logot').textContent=t;
+  if(n===logoN)return;const up=logoN!==null&&n>logoN;logoN=n;$('#logon').textContent=n>99?'99+':n;
+  if(up){const g=$('#logotag');g.classList.remove('bump');void g.getBBox();g.classList.add('bump')}}
 let splitDone=false;
 function splitLydia(){if(splitDone||!admin||S.ready<NSUB||S.config.lydiaSplit)return;const l=S.pers.find(p=>p.id==='lydia');
   if(!l||S.all.some(x=>slug(x.person)==='lydia'))return;splitDone=true;const b=db.batch();
