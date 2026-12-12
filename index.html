@@ -572,8 +572,18 @@ $('#cursel').onchange=async e=>{await adminSet('config/app',{...S.config,current
 $('#tog').onclick=async()=>{const s=soir(curSid());if(!s)return;const t=$('#tog');const nm=s.closed?0:partsOf(s.id).reduce((a,pp)=>a+missing(s.id,pp).length,0);
   if(nm&&t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent=`Il manque ${nm} note${nm>1?'s':''}. Fermer quand même ?`;setTimeout(()=>{t.dataset.ok='';renderAdmin()},4000);return}
   t.dataset.ok='';await adminSet('soirees/'+s.id,{closed:!s.closed},true)};
-$('#admtog').onclick=async()=>{if(!auth)return;const u=auth.currentUser;
-  try{if(u&&!u.isAnonymous)await auth.signOut();else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){status(e&&e.code==='auth/unauthorized-domain'?"Ce site n'est pas encore autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).":e&&e.code==='auth/popup-closed-by-user'?null:"La connexion a échoué. Réessaie.",!!e&&e.code!=='auth/popup-closed-by-user')}};
+const AUTHERR={'auth/unauthorized-domain':"Ce site n'est pas encore autorisé : dans Firebase, Authentication, Paramètres, Domaines autorisés, ajoute seboulo.github.io.",
+  'auth/operation-not-allowed':"La connexion Google n'est pas activée : dans Firebase, Authentication, Méthodes de connexion, active Google.",
+  'auth/network-request-failed':"Pas de connexion réseau. Réessaie.",
+  'auth/web-storage-unsupported':"Ce navigateur bloque la connexion : ouvre le site dans Safari ou Chrome (pas dans une appli).",
+  'auth/internal-error':"Erreur Firebase. Ouvre le site dans Safari ou Chrome et réessaie."};
+const authMsg=e=>(e&&AUTHERR[e.code])||`La connexion a échoué (${(e&&e.code)||'erreur inconnue'}).`;
+$('#admtog').onclick=async()=>{if(!auth){status("Firebase n'est pas encore chargé. Recharge la page puis réessaie.",true);return}const u=auth.currentUser;
+  if(u&&!u.isAnonymous){await auth.signOut();return}
+  const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  try{await auth.signInWithPopup(prov);status(null)}
+  catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/cancelled-popup-request')){try{await auth.signInWithRedirect(prov)}catch(e2){status(authMsg(e2),true)}return}
+    if(e&&e.code==='auth/popup-closed-by-user')return;status(authMsg(e),true)}};
 const siteUrl=()=>location.href.split('#')[0];
 $('#cpurl').onclick=async()=>{try{await navigator.clipboard.writeText(siteUrl());$('#cpurl').textContent='Copié !'}catch(e){$('#url').select()}setTimeout(()=>$('#cpurl').textContent='Copier le lien',2000)};
 let qrDone=false;function drawQR(){if(qrDone)return;$('#url').value=siteUrl();if(!window.qrcode){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=drawQR;sc.onerror=()=>{$('#qr').innerHTML='<img src="qr.png" alt="QR code du site" style="width:min(240px,70vw)">';qrDone=true};if(!document.querySelector('script[data-qr]')){sc.dataset.qr='1';document.head.appendChild(sc)}return}
@@ -589,6 +599,7 @@ route();
   const timer=setTimeout(()=>{if(S.ready<NSUB)status("La base de données ne répond pas encore. Vérifie ta connexion, la page se mettra à jour toute seule.",true)},10000);
   if(!window.firebase||!FIREBASE_CONFIG){clearTimeout(timer);status(FIREBASE_CONFIG?"Impossible de charger Firebase. Vérifie ta connexion puis recharge la page.":"Le site n'est pas encore relié à sa base de données.",true);return}
   firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();
+  auth.getRedirectResult().catch(e=>status(authMsg(e),true));
   auth.onAuthStateChanged(u=>{
     if(!u){auth.signInAnonymously().catch(()=>status("Connexion impossible. Recharge la page.",true));return}
     const g=!u.isAnonymous;$('#admtog').textContent=g?`Déconnexion gérant (${u.email||'Google'})`:'Connexion gérant';setAdmin(g)});
