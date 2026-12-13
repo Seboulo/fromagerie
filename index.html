@@ -70,7 +70,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
 .av{flex:none;display:inline-grid;place-items:center;width:var(--s,40px);height:var(--s,40px);border-radius:50%;object-fit:cover;background:var(--y);color:var(--yink);font:800 calc(var(--s,40px)*.45) Rubik;vertical-align:middle;border:2px solid var(--line)}
 .bar .av{--s:24px;margin-right:6px;border-width:1px;background:var(--card)}
 .av2{font-size:calc(var(--s,40px)*.36);letter-spacing:-.03em}.fig .av{--s:44px;float:right;margin-left:6px}
-.people{display:grid;gap:8px}.people .item{min-height:64px}.people .adm label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:14px;cursor:pointer}
+.people{display:grid;gap:8px}.people .item{min-height:64px}.people .item .nm{min-width:8em}.people .adm label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:14px;cursor:pointer}
 .people input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1 1 180px}
 .cats{display:flex;gap:6px;margin:16px 0 4px}
@@ -80,7 +80,7 @@ td.cell.lo{font-size:12px}
 
 .list{display:grid;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:2px solid var(--line);border-radius:14px;width:100%;text-align:left;min-height:60px}
-.item .nm{flex:1;font-weight:600;font-size:17px}.item .by{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.item .nm{flex:1;font-weight:600;font-size:17px}.item .absl{display:block;font-size:12px;font-weight:600;color:var(--red)}.item .by{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .chip{flex:none;min-width:56px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 20px Rubik;background:var(--soft)}
 .chip.set{background:var(--y);color:var(--yink)}
 .h1{--hc:#e5484d}.h2{--hc:#f08c3a}.h3{--hc:#f6c431}.h4{--hc:#8cc63f}.h5{--hc:#2f9e44}
@@ -462,6 +462,9 @@ let me=ls.get('fromagerie.me');
 let cat=ls.get('fromagerie.cat')||'fromage';
 let lastVerdict,pingSeen=+(ls.get('fromagerie.ping')||0),allKey=null,allState=null,askMe=null,askT=0,lastCur,undoFn=null,toastT=0,pending=0,wake=null,arcat='fromage',reccat=null,recSid=null,sheetCtx=null,half=false,focusPid=null,dl=null;
 
+/* absents du jour : masqués de « Qui es-tu ? » jusqu'au lendemain 6 h. Valeur de départ : Mathilda absente le 13/12/2026 (demande de Sébastien). */
+const absJour=()=>{const d=new Date(Date.now()-6*3600e3);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const absents=()=>{const a=S.config.absents||{jour:'2026-12-13',noms:['mathilda']};return new Set(a.jour===absJour()&&Array.isArray(a.noms)?a.noms:[])};
 const curSid=()=>{const c=S.config.current;return c&&S.soirees.some(s=>s.id===c)?c:null};
 const skey=s=>s.date||('0000-00-'+String(s.seq||0).padStart(2,'0'));
 const bydate=()=>[...S.soirees].sort((a,b)=>skey(b).localeCompare(skey(a)));
@@ -525,7 +528,7 @@ function renderRate(){
   if(!me){$('#pick').hidden=false;$('#rate').hidden=true;
     const all=allNames(),inS=sid?partsOf(sid):[],cnt=n=>sid?notesOf(sid).filter(x=>slug(x.person)===slug(n)).length:0;
     const btn=(n,sub)=>`<button data-me="${esc(n)}" class="${askMe===n?'ask':''}">${av(n,40)}<span>${esc(n)}${askMe===n?'<small>Touche encore pour reprendre</small>':sub?`<small>${sub}</small>`:''}</span></button>`;
-    const others=all.filter(n=>!inS.some(x=>slug(x)===slug(n)));
+    const abs=absents(),others=all.filter(n=>!inS.some(x=>slug(x)===slug(n))&&!abs.has(slug(n)));
     $('#names').innerHTML=(inS.length?`<p class="sect">Déjà dans la soirée : touche ton nom pour reprendre</p>${inS.map(n=>btn(n,`${cnt(n)} note${cnt(n)>1?'s':''}`)).join('')}${others.length?'<p class="sect">Les autres</p>':''}`:'')+others.map(n=>btn(n)).join('')||'<p class="note">Aucun nom encore : écris le tien ci-dessous.</p>';
     if(S.ready>=NSUB&&!allNames().length)$('#pick details').open=true;return}
   $('#pick').hidden=true;$('#rate').hidden=false;renderTwin();$('#mename').textContent=me;$('#meav').innerHTML=av(me,48);
@@ -745,8 +748,8 @@ function renderAdmin(){
   $('#missout').innerHTML=mm.length?`<div class="msg err"><b>Notes manquantes</b>${mm.map(([pp,l])=>`<div style="font-size:14px"><b>${esc(pp)}</b> : ${l.map(x=>esc(x.name)).join(', ')}</div>`).join('')}</div>`:'';
   /* dégustateurs et photos */
   const pl=allNames(),inS=new Set(ppl.map(slug));
-  const pk=pl.join('|')+S.pers.map(p=>p.id+(p.photo?p.photo.length:0)).join('|')+[...inS].join('|');
-  if($('#perslist').dataset.k!==pk){$('#perslist').dataset.k=pk;$('#perslist').innerHTML=pl.map(n=>{const p=pers(n);return `<div class="item" style="flex-wrap:wrap">${av(n,48)}<span class="nm">${esc(n)}</span><span class="adm"><label>Photo<input type="file" accept="image/*" data-photo="${esc(n)}"></label>${p&&p.photo?`<button class="ghost" data-nophoto="${esc(n)}">Sans photo</button>`:''}${inS.has(slug(n))?`<button class="ghost" data-delp="${esc(n)}">Retirer de la soirée</button>`:p&&!S.all.some(x=>slug(x.person)===slug(n))?`<button class="ghost" data-forget="${esc(p.id)}">Retirer de la liste</button>`:''}</span></div>`}).join('')}
+  const abs=absents(),pk=pl.join('|')+S.pers.map(p=>p.id+(p.photo?p.photo.length:0)).join('|')+[...inS].join('|')+'#'+[...abs].join('|');
+  if($('#perslist').dataset.k!==pk){$('#perslist').dataset.k=pk;$('#perslist').innerHTML=pl.map(n=>{const p=pers(n);return `<div class="item" style="flex-wrap:wrap">${av(n,48)}<span class="nm">${esc(n)}${abs.has(slug(n))&&!inS.has(slug(n))?'<small class="absl">Pas là aujourd’hui</small>':''}</span><span class="adm"><label>Photo<input type="file" accept="image/*" data-photo="${esc(n)}"></label>${p&&p.photo?`<button class="ghost" data-nophoto="${esc(n)}">Sans photo</button>`:''}${inS.has(slug(n))?`<button class="ghost" data-delp="${esc(n)}">Retirer de la soirée</button>`:`<button class="ghost" data-abs="${esc(n)}">${abs.has(slug(n))?'Remettre dans la liste':'Pas là aujourd’hui'}</button>`}${inS.has(slug(n))?'':p&&!S.all.some(x=>slug(x.person)===slug(n))?`<button class="ghost" data-forget="${esc(p.id)}">Retirer de la liste</button>`:''}</span></div>`}).join('')}
 }
 
 /* ---------- Excel (.xlsx) sans bibliothèque ---------- */
@@ -851,7 +854,8 @@ document.addEventListener('click',async e=>{
     const sid=curSid();try{for(const n of S.notes.filter(n=>n.pid===d.del&&n.sid===sid))await db.doc('notes/'+n.id).delete();await db.doc('produits/'+d.del).delete()}catch(er){status("La suppression a échoué.",true)}return}
   if(d.forget){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Retirer de la liste'},3000);return}
     try{await db.doc('personnes/'+d.forget).delete()}catch(er){status(er&&er.code==='permission-denied'?"Seul le gérant peut faire ça : connecte-toi d'abord.":'La suppression a échoué.',true)}return}
-  if(d.delp){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Retirer de la soirée'},3000);return}
+  if(d.abs){const a=absents(),k=slug(d.abs);a.has(k)?a.delete(k):a.add(k);await adminSet('config/app',{...S.config,absents:{jour:absJour(),noms:[...a]}});return}
+   if(d.delp){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Sûr ?';setTimeout(()=>{t.dataset.ok='';t.textContent='Retirer de la soirée'},3000);return}
     const sid=curSid();try{for(const n of S.notes.filter(n=>n.sid===sid&&slug(n.person)===slug(d.delp)))await db.doc('notes/'+n.id).delete();await db.doc('participants/'+sid+'__'+slug(d.delp)).delete()}catch(er){status("La suppression a échoué.",true)}return}
 });
 $('#shclr').onclick=async()=>{const c=sheetCtx;closeSheet();if(c)await saveNote(c.pid,c.person,null)};
